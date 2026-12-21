@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDUcoach</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9252d">
+<style>
+:root{--bg:#f7f7f9;--card:#fff;--ink:#16213e;--mute:#66708a;--main:#c9252d;--on:#fff;--ok:#d5f5df;--no:#ffdcda;--line:#dbe2f3;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e1326;--card:#19213b;--ink:#edf0fb;--mute:#a3acc8;--main:#ff7a80;--on:#0e1326;--ok:#1c4d31;--no:#63302e;--line:#2c365a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali",system-ui,sans-serif;line-height:1.55}
+main{max-width:480px;margin:auto;padding:0 16px 32px}
+header{margin:0 -16px 20px;padding:28px 20px 30px;background:var(--main);color:var(--on);border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:30px}
+header p{margin:4px 0 0;opacity:.9}
+h2{font-size:20px;margin:18px 0}
+button{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+button:active{transform:scale(.98)}
+.cat{font-weight:700;font-size:17px}
+.cat small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.icon{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:26px}
+.back{width:auto;margin:16px 0;padding:8px 14px;border-radius:30px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar div{height:100%;background:var(--main)}
+.bubble{flex:none;width:34px;height:34px;border:2px solid var(--main);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.ok{background:var(--ok)}
+.no{background:var(--no)}
+.primary{justify-content:center;background:var(--main);color:var(--on);border:0;font-weight:700}
+.ring{width:170px;height:170px;margin:32px auto;border-radius:50%;display:grid;place-items:center}
+.ring span{width:136px;height:136px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:36px;font-weight:700}
+.center{text-align:center}
+.search{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+.banner{margin:16px 0;padding:20px;border-radius:18px;background:var(--main);color:var(--on)}
+.banner b{display:block;font-size:20px}
+.banner button{width:auto;margin:12px 0 0;padding:8px 18px;border:0;border-radius:30px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .cat{flex-direction:column;text-align:center;margin:0;font-size:15px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex-direction:column;gap:0;margin:0;border:0;border-radius:0;align-items:center;font-size:13px;color:var(--mute)}
+nav button.on{color:var(--main);font-weight:700}
+main{padding-bottom:100px}
+header{display:flex;justify-content:space-between;align-items:center}
+.dots{width:auto;margin:0;background:none;border:0;color:var(--on);font-size:28px;padding:4px 12px}
+.menu{position:absolute;right:16px;top:78px;z-index:2;width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 8px}
+#print{display:none}
+@media print{main,nav{display:none}#print{display:block;color:#000;background:#fff;padding:16px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="print"></div>
+<script>
+// প্রশ্ন: ["প্রশ্ন", ["ক","খ","গ","ঘ"], সঠিক উত্তরের ক্রম (0 থেকে)]
+const DATA = {
+"BCS ও সরকারি চাকরি": [
+ ["বাংলাদেশের জাতীয় সংগীতের রচয়িতা কে?",["কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","জসীমউদ্‌দীন","জীবনানন্দ দাশ"],1],
+ ["মুক্তিযুদ্ধে বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়?",["৭","৯","১১","১৩"],2],
+ ["বাংলাদেশের সংবিধান কবে কার্যকর হয়?",["২৬ মার্চ ১৯৭১","১৬ ডিসেম্বর ১৯৭২","৪ নভেম্বর ১৯৭২","১৭ এপ্রিল ১৯৭১"],1],
+ ["'Abundant' শব্দের সমার্থক কোনটি?",["Scarce","Plentiful","Tiny","Rare"],1]
+],
+"ব্যাংক নিয়োগ পরীক্ষা": [
+ ["২০০ এর ১৫% কত?",["১৫","২০","৩০","৩৫"],2],
+ ["১০০০ টাকার ১০% হার সরল সুদে ২ বছরের সুদ কত?",["১০০","২০০","২১০","১২০০"],1],
+ ["বাংলাদেশের কেন্দ্রীয় ব্যাংক কোনটি?",["সোনালী ব্যাংক","জনতা ব্যাংক","বাংলাদেশ ব্যাংক","অগ্রণী ব্যাংক"],2],
+ ["He is good ___ mathematics.",["in","at","on","for"],1]
+],
+"স্কুল-কলেজের পরীক্ষা": [
+ ["পানির রাসায়নিক সংকেত কী?",["CO₂","O₂","H₂O","NaCl"],2],
+ ["৭ × ৮ = কত?",["৪৮","৫৪","৫৬","৬৪"],2],
+ ["সূর্য কোন দিকে ওঠে?",["পূর্ব","পশ্চিম","উত্তর","দক্ষিণ"],0],
+ ["'Go' এর past form কোনটি?",["Goed","Gone","Went","Going"],2]
+],
+"নার্সিং ও মিডওয়াইফারি": [
+ ["মানবদেহের স্বাভাবিক তাপমাত্রা প্রায় কত?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],
+ ["বিশ্রামে প্রাপ্তবয়স্কের স্বাভাবিক নাড়ির গতি (প্রতি মিনিটে)?",["৩০–৫০","৬০–১০০","১১০–১৪০","১৫০–১৮০"],1],
+ ["কোন ভিটামিনের অভাবে শিশুদের রিকেট হয়?",["ভিটামিন A","ভিটামিন B","ভিটামিন C","ভিটামিন D"],3],
+ ["আন্তর্জাতিক নার্স দিবস কবে?",["৫ মে","১২ মে","৭ এপ্রিল","১ ডিসেম্বর"],1]
+]
+};
+const MORE = [[["বাংলাদেশের বিজয় দিবস কবে?", ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ এপ্রিল"], 2], ["আয়তনে বাংলাদেশের সবচেয়ে বড় জেলা কোনটি?", ["রাঙ্গামাটি", "ময়মনসিংহ", "বান্দরবান", "খুলনা"], 0], ["কেন্দ্রীয় শহীদ মিনারের স্থপতি কে?", ["হামিদুর রহমান", "লুই কান", "মাইনুল হোসেন", "তানভীর কবির"], 0], ["বাংলাদেশ কোন সালে জাতিসংঘের সদস্য হয়?", ["১৯৭২", "১৯৭৩", "১৯৭৪", "১৯৭৫"], 2]], [["৩, ৬, ১২, ২৪, ... পরের সংখ্যা কত?", ["৩০", "৩৬", "৪৮", "৫০"], 2], ["ATM এর পূর্ণরূপ কী?", ["Automated Teller Machine", "Any Time Money", "Auto Transfer Mode", "Automatic Total Money"], 0], ["১০০ টাকায় কিনে ১২০ টাকায় বেচলে লাভ কত?", ["১০%", "১২%", "২০%", "২৫%"], 2], ["'Expand' এর বিপরীত শব্দ কোনটি?", ["Extend", "Contract", "Enlarge", "Spread"], 1]], [["১৪৪ এর বর্গমূল কত?", ["১১", "১২", "১৩", "১৪"], 1], ["সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?", ["পৃথিবী", "শনি", "বৃহস্পতি", "মঙ্গল"], 2], ["সালোকসংশ্লেষণে গাছ কোন গ্যাস গ্রহণ করে?", ["অক্সিজেন", "নাইট্রোজেন", "কার্বন ডাই-অক্সাইড", "হাইড্রোজেন"], 2], ["দৈর্ঘ্য ৫ ও প্রস্থ ৪ হলে আয়তের ক্ষেত্রফল কত?", ["৯", "১৮", "২০", "২৫"], 2]], [["প্রাপ্তবয়স্কের স্বাভাবিক শ্বাসের হার (প্রতি মিনিটে)?", ["৬–৮", "১২–২০", "২৫–৩৫", "৪০–৫০"], 1], ["লোহিত রক্তকণিকার সার্বজনীন দাতা গ্রুপ কোনটি?", ["AB+", "A+", "O−", "B−"], 2], ["ইনসুলিন কোথা থেকে নিঃসৃত হয়?", ["যকৃত", "অগ্ন্যাশয়", "কিডনি", "প্লীহা"], 1], ["স্বাভাবিক গর্ভকাল প্রায় কত সপ্তাহ?", ["২৮", "৩২", "৪০", "৪৮"], 2]]];
+Object.values(DATA).forEach((a,n)=>a.push(...MORE[n]));
+const app = document.getElementById("app");
+const ICONS = ["🏛️","🏦","🎓","🩺"];
+let cat, list, i, score, wrong, timer, left;
+function load(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+function save(k,v){ try { localStorage.setItem(k,v); } catch(e) {} }
+function del(k){ try { localStorage.removeItem(k); } catch(e) {} }
+function theme(t){ document.documentElement.dataset.theme = t; save("theme",t); }
+theme(load("theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
+
+function el(tag, text, cls, click, parent){
+  const e = document.createElement(tag);
+  e.textContent = text || "";
+  if(cls) e.className = cls;
+  if(click) e.onclick = click;
+  (parent || app).appendChild(e);
+  return e;
+}
+function page(title, sub, tab){
+  clearInterval(timer);
+  app.innerHTML = "";
+  const h = el("header");
+  const box = el("div","","",null,h);
+  el("h1",title,"",null,box); el("p",sub,"",null,box);
+  el("button","⋮","dots",()=>{
+    const old = document.querySelector(".menu");
+    if(old) return old.remove();
+    const m = el("div","","menu");
+    [["👤 একাউন্ট",account],["⚙️ সেটিংস",settings],["🔖 বুকমার্ক",bookmarks],["🚪 লগআউট",logout]].forEach(([t,f])=>el("button",t,"",f,m));
+  },h);
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  [["🏠 হোম",home],["📊 অগ্রগতি",progress],["📄 PDF",pdfPage],["👤 একাউন্ট",account]].forEach(([t,f])=>el("button",t,t.includes(tab)?"on":"",f,nav));
+}
+function login(){
+  clearInterval(timer);
+  app.innerHTML = ""; document.getElementById("nav").innerHTML = "";
+  const old = load("name");
+  el("h1","EDUcoach","center");
+  el("p", old ? "আবার স্বাগতম, "+old : "নতুন একাউন্ট খুলুন","center");
+  const name = el("input","","search"); name.placeholder = "আপনার নাম"; name.value = old || "";
+  const pin = el("input","","search"); pin.placeholder = "৪ অঙ্কের PIN"; pin.type = "password"; pin.inputMode = "numeric"; pin.maxLength = 4; pin.style.marginTop = "12px";
+  const msg = el("p","","center");
+  el("button",old ? "লগইন" : "একাউন্ট খুলুন","primary",()=>{
+    if(!name.value.trim() || pin.value.length!==4) return msg.textContent = "নাম ও ৪ অঙ্কের PIN দিন।";
+    if(old && pin.value!==load("pin")) return msg.textContent = "PIN ভুল হয়েছে।";
+    save("name",name.value.trim()); save("pin",pin.value); save("in","1"); home();
+  });
+}
+function logout(){ del("in"); login(); }
+function home(){
+  page("EDUcoach","স্বাগতম, "+(load("name")||""),"হোম");
+  const banner = el("div","","banner");
+  el("b","আজকের মডেল টেস্ট","",null,banner);
+  el("button","শুরু করুন","",()=>start("মডেল টেস্ট"),banner);
+  el("h2","ক্যাটাগরি");
+  const grid = el("div","","grid");
+  Object.keys(DATA).forEach((n,k)=>el("button",ICONS[k]+" "+n,"cat",()=>start(n),grid));
+}
+function start(name){
+  cat = name;
+  list = [...(DATA[name] || Object.values(DATA).flat())].sort(()=>Math.random()-0.5);
+  i = 0; score = 0; wrong = []; left = list.length*30;
+  question();
+  timer = setInterval(tick,1000);
+}
+function clock(){ return "⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); }
+function tick(){
+  left--;
+  const c = document.getElementById("clock");
+  if(c) c.textContent = clock();
+  if(left<=0) result();
+}
+function marks(){ return JSON.parse(load("marks")||"[]"); }
+function question(){
+  const keep = timer;
+  timer = null; page(cat,"প্রশ্ন "+(i+1)+"/"+list.length,"হোম"); timer = keep;
+  el("p",clock()).id = "clock";
+  const item = list[i], [q,options,answer] = item;
+  el("h2",q);
+  let done = false;
+  const buttons = options.map((t,n)=>el("button","কখগঘ"[n]+")  "+t,"",function(){
+    if(done) return; done = true;
+    buttons[answer].classList.add("ok");
+    if(n===answer) score++; else { this.classList.add("no"); wrong.push(item); }
+    el("button",i+1<list.length?"পরের প্রশ্ন":"ফলাফল দেখুন","primary",()=>{ ++i<list.length ? question() : result(); });
+  }));
+  el("button","🔖 বুকমার্ক করুন","back",function(){
+    const m = marks();
+    if(!m.some(x=>x[0]===q)) save("marks",JSON.stringify([...m,item]));
+    this.textContent = "✅ বুকমার্ক হয়েছে";
+  });
+}
+function show(items){ items.forEach(([q,o,a])=>{ el("p",q); el("p","✔ "+o[a],"banner"); }); }
+function result(){
+  const percent = Math.round(score/list.length*100);
+  if(percent >= Number(load("best:"+cat)||0)) save("best:"+cat,percent);
+  page("ফলাফল",cat,"হোম");
+  el("h2",list.length+"টির মধ্যে "+score+"টি সঠিক ("+percent+"%)","center");
+  el("button","আবার দিন","primary",()=>start(cat));
+  if(wrong.length){ el("h2","ভুল উত্তরগুলো দেখে নিন"); show(wrong); }
+}
+function progress(){
+  page("অগ্রগতি","আপনার সেরা স্কোর","অগ্রগতি");
+  [...Object.keys(DATA),"মডেল টেস্ট"].forEach(n=>{
+    const best = Number(load("best:"+n)||0);
+    el("p",n+": "+best+"%");
+    el("div","","bar").innerHTML = '<div style="width:'+best+'%"></div>';
+  });
+}
+function bookmarks(){
+  page("বুকমার্ক","সংরক্ষিত প্রশ্ন","");
+  if(!marks().length) el("p","প্রশ্নের নিচে বুকমার্ক বোতাম চাপলে এখানে জমা হবে।");
+  show(marks());
+}
+function pdfPage(){
+  page("PDF","প্রশ্ন ও উত্তর","PDF");
+  Object.keys(DATA).forEach(n=>el("button","📄 "+n,"",()=>{
+    const p = document.getElementById("print");
+    p.innerHTML = "";
+    el("h2","EDUcoach: "+n,"",null,p);
+    DATA[n].forEach(([q,o,a],k)=>el("p",(k+1)+". "+q+" উত্তর: "+o[a],"",null,p));
+    window.print();
+  }));
+  el("p","PDF না খুললে অ্যাপটি Chrome ব্রাউজারে চালিয়ে আবার চাপুন, তারপর \"Save as PDF\" বেছে নিন।");
+}
+function account(){
+  page("একাউন্ট",load("name")||"","একাউন্ট");
+  el("button","✏️ নাম বদলান","",()=>{
+    const input = el("input","","search"); input.placeholder = "নতুন নাম";
+    el("button","সেভ করুন","primary",()=>{ if(input.value.trim()){ save("name",input.value.trim()); account(); } });
+  });
+  el("button","🚪 লগআউট","",logout);
+}
+function settings(){
+  page("সেটিংস","আপনার পছন্দ","");
+  el("button","☀️ সাদা থিম","",()=>theme("light"));
+  el("button","🌙 ডার্ক থিম","",()=>theme("dark"));
+  el("button","🗑 স্কোর ও বুকমার্ক মুছুন","",function(){
+    if(!this.dataset.sure){ this.dataset.sure = 1; return this.textContent = "নিশ্চিত? আবার চাপুন"; }
+    [...Object.keys(DATA),"মডেল টেস্ট"].forEach(n=>del("best:"+n)); del("marks");
+    this.textContent = "মুছে ফেলা হয়েছে";
+  });
+}
+load("in") ? home() : login();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
