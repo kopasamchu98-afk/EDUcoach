@@ -3,230 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDUcoach</title>
+<meta name="theme-color" content="#112042">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#c9252d">
+<title>EDUcoach</title>
 <style>
-:root{--bg:#f7f7f9;--card:#fff;--ink:#16213e;--mute:#66708a;--main:#c9252d;--on:#fff;--ok:#d5f5df;--no:#ffdcda;--line:#dbe2f3;color-scheme:light}
-:root[data-theme="dark"]{--bg:#0e1326;--card:#19213b;--ink:#edf0fb;--mute:#a3acc8;--main:#ff7a80;--on:#0e1326;--ok:#1c4d31;--no:#63302e;--line:#2c365a;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f6fb;--card:#fff;--ink:#112042;--mute:#667;--gold:#c49a2a;--line:#dde2ee;--main:#112042;--on:#fff}
+[data-theme=dark]{--bg:#0b1020;--card:#171f36;--ink:#eef1fa;--mute:#a4adc6;--line:#2b3655;--main:#d5ab3a;--on:#0b1020;color-scheme:dark}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali",system-ui,sans-serif;line-height:1.55}
-main{max-width:480px;margin:auto;padding:0 16px 32px}
-header{margin:0 -16px 20px;padding:28px 20px 30px;background:var(--main);color:var(--on);border-radius:0 0 28px 28px}
-header h1{margin:0;font-size:30px}
-header p{margin:4px 0 0;opacity:.9}
-h2{font-size:20px;margin:18px 0}
-button{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-button:active{transform:scale(.98)}
-.cat{font-weight:700;font-size:17px}
-.cat small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.icon{flex:none;width:52px;height:52px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:26px}
-.back{width:auto;margin:16px 0;padding:8px 14px;border-radius:30px}
-.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
-.bar div{height:100%;background:var(--main)}
-.bubble{flex:none;width:34px;height:34px;border:2px solid var(--main);border-radius:50%;display:grid;place-items:center;font-weight:700}
-.ok{background:var(--ok)}
-.no{background:var(--no)}
-.primary{justify-content:center;background:var(--main);color:var(--on);border:0;font-weight:700}
-.ring{width:170px;height:170px;margin:32px auto;border-radius:50%;display:grid;place-items:center}
-.ring span{width:136px;height:136px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:36px;font-weight:700}
-.center{text-align:center}
-.search{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
-.banner{margin:16px 0;padding:20px;border-radius:18px;background:var(--main);color:var(--on)}
-.banner b{display:block;font-size:20px}
-.banner button{width:auto;margin:12px 0 0;padding:8px 18px;border:0;border-radius:30px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid .cat{flex-direction:column;text-align:center;margin:0;font-size:15px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex-direction:column;gap:0;margin:0;border:0;border-radius:0;align-items:center;font-size:13px;color:var(--mute)}
-nav button.on{color:var(--main);font-weight:700}
-main{padding-bottom:100px}
-header{display:flex;justify-content:space-between;align-items:center}
-.dots{width:auto;margin:0;background:none;border:0;color:var(--on);font-size:28px;padding:4px 12px}
-.menu{position:absolute;right:16px;top:78px;z-index:2;width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 8px}
+#app{max-width:480px;margin:auto;padding:12px 16px 100px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;margin:6px 0}
+button{cursor:pointer;text-align:left;box-shadow:0 3px 8px #0001}
+.primary,.sel{background:var(--main);color:var(--on);text-align:center;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.top button{width:auto;min-width:44px;text-align:center}
+.top img{height:58px;background:#fff;border-radius:12px;padding:3px}
+.big{display:block;width:220px;margin:8px auto;background:#fff;border-radius:24px;padding:10px;animation:float 3s ease-in-out infinite}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{text-align:center;margin:0;font-size:14px;box-shadow:0 10px 18px #0002;animation:float 3s ease-in-out infinite}
+.tile:nth-child(even){animation-delay:1.5s}
+.tile b{display:block;font-size:34px}
+@keyframes float{50%{transform:translateY(-6px)}}
+.row{display:flex;gap:8px;align-items:center}
+.row button{width:auto}
+input[type=checkbox]{width:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.ok{border:2px solid #1a9c55}.no{border:2px solid #d33}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{border:0;box-shadow:none;text-align:center;font-size:11px;padding:8px 2px;margin:0;border-radius:0}
+nav .on{color:var(--gold);font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{margin:0;border:1.5px solid var(--main);border-radius:22px;padding:8px 12px;box-shadow:none}
+.opts .sel{background:var(--main);color:var(--on)}
+.opts .ok{border:2px solid #1a9c55;background:#1a9c5522}.opts .no{border:2px solid #d33;background:#d3333322}
+.ans{color:#d33;font-weight:700;margin:8px 0 0}
 #print{display:none}
-@media print{main,nav{display:none}#print{display:block;color:#000;background:#fff;padding:16px}}
+@media print{#app,nav{display:none}#print{display:block;color:#000;background:#fff}}
 </style>
 </head>
 <body>
-<main id="app"></main>
-<nav id="nav"></nav>
-<div id="print"></div>
+<div id="app"></div><nav></nav><div id="print"></div>
 <script>
-// প্রশ্ন: ["প্রশ্ন", ["ক","খ","গ","ঘ"], সঠিক উত্তরের ক্রম (0 থেকে)]
-const DATA = {
-"BCS ও সরকারি চাকরি": [
- ["বাংলাদেশের জাতীয় সংগীতের রচয়িতা কে?",["কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","জসীমউদ্‌দীন","জীবনানন্দ দাশ"],1],
- ["মুক্তিযুদ্ধে বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়?",["৭","৯","১১","১৩"],2],
- ["বাংলাদেশের সংবিধান কবে কার্যকর হয়?",["২৬ মার্চ ১৯৭১","১৬ ডিসেম্বর ১৯৭২","৪ নভেম্বর ১৯৭২","১৭ এপ্রিল ১৯৭১"],1],
- ["'Abundant' শব্দের সমার্থক কোনটি?",["Scarce","Plentiful","Tiny","Rare"],1]
-],
-"ব্যাংক নিয়োগ পরীক্ষা": [
- ["২০০ এর ১৫% কত?",["১৫","২০","৩০","৩৫"],2],
- ["১০০০ টাকার ১০% হার সরল সুদে ২ বছরের সুদ কত?",["১০০","২০০","২১০","১২০০"],1],
- ["বাংলাদেশের কেন্দ্রীয় ব্যাংক কোনটি?",["সোনালী ব্যাংক","জনতা ব্যাংক","বাংলাদেশ ব্যাংক","অগ্রণী ব্যাংক"],2],
- ["He is good ___ mathematics.",["in","at","on","for"],1]
-],
-"স্কুল-কলেজের পরীক্ষা": [
- ["পানির রাসায়নিক সংকেত কী?",["CO₂","O₂","H₂O","NaCl"],2],
- ["৭ × ৮ = কত?",["৪৮","৫৪","৫৬","৬৪"],2],
- ["সূর্য কোন দিকে ওঠে?",["পূর্ব","পশ্চিম","উত্তর","দক্ষিণ"],0],
- ["'Go' এর past form কোনটি?",["Goed","Gone","Went","Going"],2]
-],
-"নার্সিং ও মিডওয়াইফারি": [
- ["মানবদেহের স্বাভাবিক তাপমাত্রা প্রায় কত?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],
- ["বিশ্রামে প্রাপ্তবয়স্কের স্বাভাবিক নাড়ির গতি (প্রতি মিনিটে)?",["৩০–৫০","৬০–১০০","১১০–১৪০","১৫০–১৮০"],1],
- ["কোন ভিটামিনের অভাবে শিশুদের রিকেট হয়?",["ভিটামিন A","ভিটামিন B","ভিটামিন C","ভিটামিন D"],3],
- ["আন্তর্জাতিক নার্স দিবস কবে?",["৫ মে","১২ মে","৭ এপ্রিল","১ ডিসেম্বর"],1]
-]
-};
-const MORE = [[["বাংলাদেশের বিজয় দিবস কবে?", ["২১ ফেব্রুয়ারি", "২৬ মার্চ", "১৬ ডিসেম্বর", "১৪ এপ্রিল"], 2], ["আয়তনে বাংলাদেশের সবচেয়ে বড় জেলা কোনটি?", ["রাঙ্গামাটি", "ময়মনসিংহ", "বান্দরবান", "খুলনা"], 0], ["কেন্দ্রীয় শহীদ মিনারের স্থপতি কে?", ["হামিদুর রহমান", "লুই কান", "মাইনুল হোসেন", "তানভীর কবির"], 0], ["বাংলাদেশ কোন সালে জাতিসংঘের সদস্য হয়?", ["১৯৭২", "১৯৭৩", "১৯৭৪", "১৯৭৫"], 2]], [["৩, ৬, ১২, ২৪, ... পরের সংখ্যা কত?", ["৩০", "৩৬", "৪৮", "৫০"], 2], ["ATM এর পূর্ণরূপ কী?", ["Automated Teller Machine", "Any Time Money", "Auto Transfer Mode", "Automatic Total Money"], 0], ["১০০ টাকায় কিনে ১২০ টাকায় বেচলে লাভ কত?", ["১০%", "১২%", "২০%", "২৫%"], 2], ["'Expand' এর বিপরীত শব্দ কোনটি?", ["Extend", "Contract", "Enlarge", "Spread"], 1]], [["১৪৪ এর বর্গমূল কত?", ["১১", "১২", "১৩", "১৪"], 1], ["সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?", ["পৃথিবী", "শনি", "বৃহস্পতি", "মঙ্গল"], 2], ["সালোকসংশ্লেষণে গাছ কোন গ্যাস গ্রহণ করে?", ["অক্সিজেন", "নাইট্রোজেন", "কার্বন ডাই-অক্সাইড", "হাইড্রোজেন"], 2], ["দৈর্ঘ্য ৫ ও প্রস্থ ৪ হলে আয়তের ক্ষেত্রফল কত?", ["৯", "১৮", "২০", "২৫"], 2]], [["প্রাপ্তবয়স্কের স্বাভাবিক শ্বাসের হার (প্রতি মিনিটে)?", ["৬–৮", "১২–২০", "২৫–৩৫", "৪০–৫০"], 1], ["লোহিত রক্তকণিকার সার্বজনীন দাতা গ্রুপ কোনটি?", ["AB+", "A+", "O−", "B−"], 2], ["ইনসুলিন কোথা থেকে নিঃসৃত হয়?", ["যকৃত", "অগ্ন্যাশয়", "কিডনি", "প্লীহা"], 1], ["স্বাভাবিক গর্ভকাল প্রায় কত সপ্তাহ?", ["২৮", "৩২", "৪০", "৪৮"], 2]]];
-Object.values(DATA).forEach((a,n)=>a.push(...MORE[n]));
-const app = document.getElementById("app");
-const ICONS = ["🏛️","🏦","🎓","🩺"];
-let cat, list, i, score, wrong, timer, left;
-function load(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
-function save(k,v){ try { localStorage.setItem(k,v); } catch(e) {} }
-function del(k){ try { localStorage.removeItem(k); } catch(e) {} }
-function theme(t){ document.documentElement.dataset.theme = t; save("theme",t); }
-theme(load("theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
+// ===== প্রশ্ন যোগ করার জায়গা =====
+// বিষয়: [বাংলা নাম, English name, [ [প্রশ্ন, [৪টি অপশন], সঠিক ক্রম 0-3], ... ]]
+const BCS=[
+["বাংলা ভাষা ও সাহিত্য","Bangla Language & Literature",[["বাংলাদেশের জাতীয় সংগীতের রচয়িতা কে?",["কাজী নজরুল ইসলাম","রবীন্দ্রনাথ ঠাকুর","জসীমউদ্‌দীন","জীবনানন্দ দাশ"],1],["'অগ্নিবীণা' কাব্যের কবি কে?",["নজরুল","রবীন্দ্রনাথ","মধুসূদন","সুকান্ত"],0]]],
+["ইংরেজি ভাষা ও সাহিত্য","English Language & Literature",[["Synonym of 'Abundant'?",["Scarce","Plentiful","Tiny","Rare"],1],["Who wrote 'Hamlet'?",["Milton","Keats","Shakespeare","Shelley"],2]]],
+["বাংলাদেশ বিষয়াবলি","Bangladesh Affairs",[["মুক্তিযুদ্ধে কয়টি সেক্টর ছিল?",["৭","৯","১১","১৩"],2],["সংবিধান কবে কার্যকর হয়?",["২৬ মার্চ ১৯৭১","১৬ ডিসেম্বর ১৯৭২","৪ নভেম্বর ১৯৭২","১৭ এপ্রিল ১৯৭১"],1]]],
+["আন্তর্জাতিক বিষয়াবলি","International Affairs",[["জাতিসংঘের সদর দপ্তর কোথায়?",["জেনেভা","নিউ ইয়র্ক","প্যারিস","লন্ডন"],1]]],
+["গাণিতিক যুক্তি","Mathematical Reasoning",[["২০০ এর ১৫% কত?",["১৫","২০","৩০","৩৫"],2]]],
+["মানসিক দক্ষতা","Mental Ability",[["৩, ৬, ১২, ২৪, ... পরেরটি?",["৩০","৩৬","৪৮","৫০"],2]]],
+["সাধারণ বিজ্ঞান","General Science",[["পানির সংকেত কী?",["CO₂","O₂","H₂O","NaCl"],2]]],
+["কম্পিউটার ও তথ্যপ্রযুক্তি","Computer & ICT",[["CPU এর পূর্ণরূপ?",["Central Processing Unit","Control Power Unit","Computer Personal Unit","Central Print Unit"],0]]],
+["নৈতিকতা, মূল্যবোধ ও সুশাসন","Ethics, Values & Good Governance",[["সুশাসনের অন্যতম উপাদান কোনটি?",["স্বজনপ্রীতি","জবাবদিহিতা","গোপনীয়তা","পক্ষপাত"],1]]],
+["ভূগোল, পরিবেশ ও দুর্যোগ","Geography, Environment & Disaster",[["আয়তনে বড় জেলা কোনটি?",["রাঙ্গামাটি","ময়মনসিংহ","বান্দরবান","খুলনা"],0]]]];
+const BANK=[
+["বাংলা","Bangla",BCS[0][2]],["ইংরেজি","English",[["He is good ___ math.",["in","at","on","for"],1]]],
+["গণিত","Mathematics",[["১০০০ টাকার ১০% হারে ২ বছরের সরল সুদ?",["১০০","২০০","২১০","১২০০"],1]]],["অ্যানালিটিক্যাল স্কিল","Analytical Skill",BCS[5][2]],
+["আর্থিক ও ব্যাংকিং জ্ঞান","Finance & Banking",[["বাংলাদেশের কেন্দ্রীয় ব্যাংক?",["সোনালী ব্যাংক","জনতা ব্যাংক","বাংলাদেশ ব্যাংক","অগ্রণী ব্যাংক"],2]]],["আইসিটি","ICT",BCS[7][2]]];
+const NURSE=[
+["বাংলা","Bangla",BCS[0][2]],["ইংরেজি","English",BCS[1][2]],["সাধারণ জ্ঞান","General Knowledge",[...BCS[2][2],...BCS[3][2]]],
+["নার্সিং প্রফেশনাল","Nursing Professional",[["স্বাভাবিক দেহ তাপমাত্রা প্রায়?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],["ইনসুলিন কোথা থেকে নিঃসৃত হয়?",["যকৃত","অগ্ন্যাশয়","কিডনি","প্লীহা"],1]]]];
+const EXAM={bcs:{t:BCS,size:200,min:120,neg:.5,tests:120},bank:{t:BANK,size:100,min:60,neg:.25,tests:100},nurse:{t:NURSE,size:100,min:60,neg:.5,tests:100}};
+const CATS=[["bcs","🏛️","বিসিএস","BCS"],["bank","🏦","ব্যাংক","Bank"],["academic","🎓","একাডেমিক","Academic"],["nurse","🩺","নার্সিং ও মিডওয়াইফারি","Nursing & Midwifery"],["govt","🏢","সরকারি চাকরি","Govt Jobs"],["jobs","🧩","জব সলিউশন","Job Solution"]];
+const VIVA=["নিজের সম্পর্কে বলুন।|Tell us about yourself.","কেন এই চাকরি করতে চান?|Why do you want this job?","আপনার জেলার বিশেষত্ব কী?|What is your district known for?","আপনার পঠিত বিষয় দেশের কী কাজে লাগে?|How does your subject help the country?","পাঁচ বছর পর নিজেকে কোথায় দেখেন?|Where do you see yourself in five years?"];
+const CLASSES=[["৭ম–৮ম শ্রেণি","Class 7–8","বাংলা, ইংরেজি, গণিত, বিজ্ঞান, বাংলাদেশ ও বিশ্বপরিচয়, আইসিটি, ধর্ম"],["৯ম–১০ম শ্রেণি","Class 9–10","বাংলা, ইংরেজি, গণিত, আইসিটি, পদার্থ, রসায়ন, জীববিজ্ঞান, হিসাববিজ্ঞান, ভূগোল"],["একাদশ–দ্বাদশ","Class 11–12","বাংলা, ইংরেজি, আইসিটি, পদার্থ, রসায়ন, উচ্চতর গণিত, হিসাববিজ্ঞান, অর্থনীতি, পৌরনীতি"],["স্নাতক ১ম–৪র্থ বর্ষ","Honours Year 1–4","বিভাগ অনুযায়ী বিষয় পরে যুক্ত হবে"]];
+const OFFICES=["জনপ্রশাসন|Public Administration","স্বরাষ্ট্র|Home Affairs","পররাষ্ট্র|Foreign Affairs","অর্থ|Finance","শিক্ষা|Education","স্বাস্থ্য ও পরিবার কল্যাণ|Health & Family Welfare","কৃষি|Agriculture","প্রাথমিক ও গণশিক্ষা|Primary & Mass Education"];
 
-function el(tag, text, cls, click, parent){
-  const e = document.createElement(tag);
-  e.textContent = text || "";
-  if(cls) e.className = cls;
-  if(click) e.onclick = click;
-  (parent || app).appendChild(e);
-  return e;
+// ===== অ্যাপের কোড =====
+const app=document.getElementById("app"), nav=document.querySelector("nav");
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Storage full")}};
+let lang=get("lang","bn"), users=get("users",[]), uid=get("uid",null), view, exam, timer, draft={};
+const T=(b,e)=>lang==="bn"?b:e, P=s=>T(...s.split("|")), me=()=>users[uid];
+document.documentElement.dataset.theme=get("theme","light");
+function el(tag,text,cls,click,parent=app){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;if(click)e.onclick=click;parent.appendChild(e);return e}
+function go(f,...a){view=()=>f(...a);render();scrollTo(0,0)}
+function render(){app.innerHTML="";nav.innerHTML="";document.documentElement.lang=lang;view()}
+function img(src,cls,parent=app){const i=el("img","",cls,null,parent);i.src=src;return i}
+function field(key,b,e,type="text"){
+ const box=el("div","","row");const i=el("input","","",null,box);
+ i.type=type;i.placeholder=T(b,e);i.value=draft[key]||"";i.oninput=()=>draft[key]=i.value;
+ if(type==="password")el("button","👁","",()=>i.type=i.type==="text"?"password":"text",box);
 }
-function page(title, sub, tab){
-  clearInterval(timer);
-  app.innerHTML = "";
-  const h = el("header");
-  const box = el("div","","",null,h);
-  el("h1",title,"",null,box); el("p",sub,"",null,box);
-  el("button","⋮","dots",()=>{
-    const old = document.querySelector(".menu");
-    if(old) return old.remove();
-    const m = el("div","","menu");
-    [["👤 একাউন্ট",account],["⚙️ সেটিংস",settings],["🔖 বুকমার্ক",bookmarks],["🚪 লগআউট",logout]].forEach(([t,f])=>el("button",t,"",f,m));
-  },h);
-  const nav = document.getElementById("nav");
-  nav.innerHTML = "";
-  [["🏠 হোম",home],["📊 অগ্রগতি",progress],["📄 PDF",pdfPage],["👤 একাউন্ট",account]].forEach(([t,f])=>el("button",t,t.includes(tab)?"on":"",f,nav));
+async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].join(".")}
+function langBtn(parent){el("button",T("English","বাংলা"),"",()=>{lang=T("en","bn");set("lang",lang);render()},parent)}
+function auth(reg){
+ const top=el("div","","top");el("span","","",null,top);langBtn(top);
+ img("logo.png","big");
+ const msg=()=>document.getElementById("msg");
+ if(!reg){
+  field("id","ফোন / ইমেইল","Phone / Email");field("pw","পাসওয়ার্ড","Password","password");
+  el("button",T("লগইন","Login"),"primary",async()=>{
+   const h=await hash(draft.pw||""),id=(draft.id||"").trim().toLowerCase();
+   const n=users.findIndex(u=>(u.mobile===id||u.email===id)&&u.pw===h);
+   if(n<0)return msg().textContent=T("তথ্য সঠিক নয়","Wrong details");
+   uid=n;set("uid",n);draft={};go(home)});
+  el("button",T("নতুন রেজিস্ট্রেশন","Create account"),"",()=>{draft={};go(auth,true)});
+ }else{
+  field("first","নামের প্রথম অংশ","First Name");field("last","নামের শেষ অংশ","Last Name");
+  field("mobile","মোবাইল নম্বর","Mobile Number","tel");field("mobile2","মোবাইল নম্বর নিশ্চিত করুন","Confirm Number","tel");
+  field("email","ইমেইল","Email","email");field("email2","ইমেইল নিশ্চিত করুন","Confirm Email","email");
+  const g=el("select");[["","লিঙ্গ|Gender"],["m","পুরুষ|Male"],["f","নারী|Female"],["o","অন্যান্য|Other"]].forEach(([v,s])=>el("option",P(s),"",null,g).value=v);
+  g.value=draft.gender||"";g.onchange=()=>draft.gender=g.value;
+  field("nation","জাতীয়তা","Nationality");
+  field("pw","পাসওয়ার্ড (কমপক্ষে ৬)","Password (min 6)","password");field("pw2","পাসওয়ার্ড নিশ্চিত করুন","Confirm Password","password");
+  draft.a=draft.a||1+Math.floor(Math.random()*8);
+  field("human",`আপনি মানুষ? ${draft.a} + 3 = ?`,`Human check: ${draft.a} + 3 = ?`,"number");
+  const l=el("label","","row"),c=el("input","","",null,l);c.type="checkbox";c.checked=!!draft.agree;c.onchange=()=>draft.agree=c.checked;
+  el("span",T("আমি এই প্লাটফর্ম ব্যবহারের শর্তাবলি ও গোপনীয়তা নীতির ব্যাপারে সম্মতি দিচ্ছি।","I agree to the Terms of Use and Privacy Policy."),"",null,l);
+  el("button",T("সাবমিট","Submit"),"primary",async()=>{
+   const d=draft,v=k=>(d[k]||"").trim().toLowerCase(),err=m=>msg().textContent=m;
+   if(["first","last","mobile","email","gender","nation"].some(k=>!v(k)))return err(T("সব ঘর পূরণ করুন","Fill in all fields"));
+   if(v("mobile")!==v("mobile2")||v("email")!==v("email2"))return err(T("নম্বর বা ইমেইল মেলেনি","Number or email does not match"));
+   if((d.pw||"").length<6||d.pw!==d.pw2)return err(T("পাসওয়ার্ড ঠিক করুন","Check your password"));
+   if(Number(d.human)!==d.a+3||!d.agree)return err(T("যাচাই ও সম্মতি দিন","Complete the check and consent"));
+   if(users.some(u=>u.mobile===v("mobile")||u.email===v("email")))return err(T("অ্যাকাউন্ট আগে থেকেই আছে","Account already exists"));
+   users.push({name:d.first+" "+d.last,mobile:v("mobile"),email:v("email"),pw:await hash(d.pw),history:[],plan:[]});
+   set("users",users);uid=users.length-1;set("uid",uid);draft={};go(home)});
+  el("button",T("← লগইন পেজ","← Back to login"),"",()=>{draft={};go(auth)});
+ }
+ el("p","","",null).id="msg";
 }
-function login(){
-  clearInterval(timer);
-  app.innerHTML = ""; document.getElementById("nav").innerHTML = "";
-  const old = load("name");
-  el("h1","EDUcoach","center");
-  el("p", old ? "আবার স্বাগতম, "+old : "নতুন একাউন্ট খুলুন","center");
-  const name = el("input","","search"); name.placeholder = "আপনার নাম"; name.value = old || "";
-  const pin = el("input","","search"); pin.placeholder = "৪ অঙ্কের PIN"; pin.type = "password"; pin.inputMode = "numeric"; pin.maxLength = 4; pin.style.marginTop = "12px";
-  const msg = el("p","","center");
-  el("button",old ? "লগইন" : "একাউন্ট খুলুন","primary",()=>{
-    if(!name.value.trim() || pin.value.length!==4) return msg.textContent = "নাম ও ৪ অঙ্কের PIN দিন।";
-    if(old && pin.value!==load("pin")) return msg.textContent = "PIN ভুল হয়েছে।";
-    save("name",name.value.trim()); save("pin",pin.value); save("in","1"); home();
-  });
+function frame(title,tab){
+ const top=el("div","","top");el("button","👤","",()=>go(profile),top);img("logo.png","",top);
+ const r=el("div","","top",null,top);
+ el("button","🔔","",()=>go(notes),r);
+ el("button",get("theme","light")==="dark"?"☀️":"🌙","",()=>{const t=get("theme","light")==="dark"?"light":"dark";set("theme",t);document.documentElement.dataset.theme=t;render()},r);
+ const sub=el("div","","top");el("h3",title,"",null,sub);langBtn(sub);
+ [["🏠","হোম|Home",home],["🗂️","প্রশ্ন ব্যাংক|Q Bank",qbank],["📊","পরিসংখ্যান|Stats",stats],["📄","পিডিএফ|PDF",pdfs],["🗓️","প্ল্যানার|Planner",planner]].forEach(([i,s,f])=>{el("button",i+" "+P(s),tab===f?"on":"",()=>go(f),nav)});
 }
-function logout(){ del("in"); login(); }
+const catName=c=>T(c[2],c[3]);
 function home(){
-  page("EDUcoach","স্বাগতম, "+(load("name")||""),"হোম");
-  const banner = el("div","","banner");
-  el("b","আজকের মডেল টেস্ট","",null,banner);
-  el("button","শুরু করুন","",()=>start("মডেল টেস্ট"),banner);
-  el("h2","ক্যাটাগরি");
-  const grid = el("div","","grid");
-  Object.keys(DATA).forEach((n,k)=>el("button",ICONS[k]+" "+n,"cat",()=>start(n),grid));
+ frame(T("স্বাগতম, ","Welcome, ")+me().name,home);
+ const g=el("div","","grid");
+ CATS.forEach(c=>{const b=el("button",catName(c),"tile",()=>go(category,c),g);const i=document.createElement("b");i.textContent=c[1];b.prepend(i)});
 }
-function start(name){
-  cat = name;
-  list = [...(DATA[name] || Object.values(DATA).flat())].sort(()=>Math.random()-0.5);
-  i = 0; score = 0; wrong = []; left = list.length*30;
-  question();
-  timer = setInterval(tick,1000);
+function list(items){items.forEach(([label,f])=>el("button",label,"",f))}
+function category(c){
+ frame(catName(c),home);const id=c[0],E=EXAM[id];
+ if(id==="academic")return CLASSES.forEach(([b,e,s])=>{const d=el("div","","card");el("b",T(b,e),"",null,d);el("p",s,"",null,d)});
+ if(id==="govt")return OFFICES.forEach(o=>el("div","🏢 "+P(o),"card"));
+ if(!E)return el("div",T("যাচাই করা বিগত প্রশ্ন যোগ হলে এখানে দেখা যাবে।","Verified past questions will appear here once added."),"card");
+ list([["📖 "+T("প্রস্তুতি","Preparation"),()=>go(stages,c)],["📝 "+T("পরীক্ষা","Exam"),()=>go(modes,c,"exam")],["📄 "+T("পিডিএফ","PDF"),()=>go(modes,c,"pdf")]]);
 }
-function clock(){ return "⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); }
-function tick(){
-  left--;
-  const c = document.getElementById("clock");
-  if(c) c.textContent = clock();
-  if(left<=0) result();
+function stages(c){
+ frame(catName(c)+" · "+T("প্রস্তুতি","Preparation"),home);
+ list([[T("প্রিলিমিনারি","Preliminary"),()=>go(modes,c,"study")],[T("লিখিত","Written"),()=>go(written,c)],[T("ভাইভা","Viva"),()=>go(viva,c)]]);
 }
-function marks(){ return JSON.parse(load("marks")||"[]"); }
-function question(){
-  const keep = timer;
-  timer = null; page(cat,"প্রশ্ন "+(i+1)+"/"+list.length,"হোম"); timer = keep;
-  el("p",clock()).id = "clock";
-  const item = list[i], [q,options,answer] = item;
-  el("h2",q);
-  let done = false;
-  const buttons = options.map((t,n)=>el("button","কখগঘ"[n]+")  "+t,"",function(){
-    if(done) return; done = true;
-    buttons[answer].classList.add("ok");
-    if(n===answer) score++; else { this.classList.add("no"); wrong.push(item); }
-    el("button",i+1<list.length?"পরের প্রশ্ন":"ফলাফল দেখুন","primary",()=>{ ++i<list.length ? question() : result(); });
-  }));
-  el("button","🔖 বুকমার্ক করুন","back",function(){
-    const m = marks();
-    if(!m.some(x=>x[0]===q)) save("marks",JSON.stringify([...m,item]));
-    this.textContent = "✅ বুকমার্ক হয়েছে";
-  });
+function written(c){frame(T("লিখিত: বিষয়সমূহ","Written: subjects"),home);EXAM[c[0]].t.forEach(t=>el("div",T(t[0],t[1]),"card"))}
+function viva(c){frame(catName(c)+" · "+T("ডেমো ভাইভা","Demo Viva"),home);VIVA.forEach(q=>el("div","🎤 "+P(q),"card"))}
+function modes(c,kind){
+ frame(catName(c),home);const all=EXAM[c[0]].t.flatMap(t=>t[2]);
+ el("h4",T("সম্মিলিত","Combined"));
+ el("button",T("সকল বিষয়","All subjects"),"primary",()=>act(kind,c,T("সম্মিলিত","Combined"),all));
+ el("h4",T("টপিক ভিত্তিক","By topic"));
+ EXAM[c[0]].t.forEach(t=>el("button",T(t[0],t[1])+" ("+t[2].length+")","",()=>act(kind,c,T(t[0],t[1]),t[2])));
 }
-function show(items){ items.forEach(([q,o,a])=>{ el("p",q); el("p","✔ "+o[a],"banner"); }); }
-function result(){
-  const percent = Math.round(score/list.length*100);
-  if(percent >= Number(load("best:"+cat)||0)) save("best:"+cat,percent);
-  page("ফলাফল",cat,"হোম");
-  el("h2",list.length+"টির মধ্যে "+score+"টি সঠিক ("+percent+"%)","center");
-  el("button","আবার দিন","primary",()=>start(cat));
-  if(wrong.length){ el("h2","ভুল উত্তরগুলো দেখে নিন"); show(wrong); }
+function act(kind,c,title,qs){kind==="exam"?go(tests,c,title,qs):kind==="pdf"?printPdf(title,qs):go(study,title,qs)}
+const KEY=["(ক) ","(খ) ","(গ) ","(ঘ) "];
+function mcq(q,n,pick,onPick,showBtn){
+ const [text,o,a]=q,d=el("div","","card");el("b",(n+1)+". "+text,"",null,d);
+ const g=el("div","","opts",null,d);
+ const bs=o.map((t,k)=>el("button",KEY[k]+t,pick===k?"sel":"",onPick?()=>onPick(k):null,g));
+ if(showBtn)el("button",T("উত্তর দেখুন","Show answer"),"",function(){
+  bs[a].className="ok";if(pick!==undefined&&pick!==a)bs[pick].className="no";
+  el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);this.remove()},d);
 }
-function progress(){
-  page("অগ্রগতি","আপনার সেরা স্কোর","অগ্রগতি");
-  [...Object.keys(DATA),"মডেল টেস্ট"].forEach(n=>{
-    const best = Number(load("best:"+n)||0);
-    el("p",n+": "+best+"%");
-    el("div","","bar").innerHTML = '<div style="width:'+best+'%"></div>';
-  });
+function study(title,qs){
+ frame(title,qbank);
+ qs.forEach((q,n)=>mcq(q,n,undefined,null,true));
 }
-function bookmarks(){
-  page("বুকমার্ক","সংরক্ষিত প্রশ্ন","");
-  if(!marks().length) el("p","প্রশ্নের নিচে বুকমার্ক বোতাম চাপলে এখানে জমা হবে।");
-  show(marks());
+function tests(c,title,qs){
+ frame(title,home);const E=EXAM[c[0]],total=Math.ceil(qs.length/E.size);
+ el("div",T(`নিয়ম: ${E.size} প্রশ্ন, ${E.min} মিনিট, ভুলে −${E.neg}। এখন আছে ${qs.length}টি নমুনা (মডেল) প্রশ্ন।`,`Rules: ${E.size} questions, ${E.min} min, −${E.neg} per wrong. Now ${qs.length} sample (model) questions.`),"card");
+ for(let n=0;n<total;n++)el("button",T("মডেল টেস্ট ","Model Test ")+(n+1)+" / "+E.tests,"primary",()=>{
+  exam={title,qs:qs.slice(n*E.size,(n+1)*E.size),ans:[],end:Date.now()+E.min*60000,neg:E.neg};
+  clearInterval(timer);timer=setInterval(tick,1000);go(paper)});
 }
-function pdfPage(){
-  page("PDF","প্রশ্ন ও উত্তর","PDF");
-  Object.keys(DATA).forEach(n=>el("button","📄 "+n,"",()=>{
-    const p = document.getElementById("print");
-    p.innerHTML = "";
-    el("h2","EDUcoach: "+n,"",null,p);
-    DATA[n].forEach(([q,o,a],k)=>el("p",(k+1)+". "+q+" উত্তর: "+o[a],"",null,p));
-    window.print();
-  }));
-  el("p","PDF না খুললে অ্যাপটি Chrome ব্রাউজারে চালিয়ে আবার চাপুন, তারপর \"Save as PDF\" বেছে নিন।");
+const left=()=>{const s=Math.max(0,Math.round((exam.end-Date.now())/1000));return "⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function tick(){const e=document.getElementById("clock");if(e)e.textContent=left();if(Date.now()>=exam.end)submit()}
+function paper(){
+ const top=el("div","","top");el("h3",exam.title,"",null,top);el("b",left(),"",null,top).id="clock";langBtn(top);
+ exam.qs.forEach((q,n)=>mcq(q,n,exam.ans[n],k=>{exam.ans[n]=k;const y=scrollY;render();scrollTo(0,y)}));
+ el("button",T("জমা দিন","Submit"),"primary",submit);
 }
-function account(){
-  page("একাউন্ট",load("name")||"","একাউন্ট");
-  el("button","✏️ নাম বদলান","",()=>{
-    const input = el("input","","search"); input.placeholder = "নতুন নাম";
-    el("button","সেভ করুন","primary",()=>{ if(input.value.trim()){ save("name",input.value.trim()); account(); } });
-  });
-  el("button","🚪 লগআউট","",logout);
+function submit(){
+ clearInterval(timer);let right=0,wrong=0;
+ exam.qs.forEach((q,n)=>{if(exam.ans[n]===undefined)return;exam.ans[n]===q[2]?right++:wrong++});
+ const r={title:exam.title,right,wrong,total:exam.qs.length,score:right-wrong*exam.neg,date:new Date().toLocaleDateString()};
+ me().history.unshift(r);set("users",users);go(result,r,exam);
 }
-function settings(){
-  page("সেটিংস","আপনার পছন্দ","");
-  el("button","☀️ সাদা থিম","",()=>theme("light"));
-  el("button","🌙 ডার্ক থিম","",()=>theme("dark"));
-  el("button","🗑 স্কোর ও বুকমার্ক মুছুন","",function(){
-    if(!this.dataset.sure){ this.dataset.sure = 1; return this.textContent = "নিশ্চিত? আবার চাপুন"; }
-    [...Object.keys(DATA),"মডেল টেস্ট"].forEach(n=>del("best:"+n)); del("marks");
-    this.textContent = "মুছে ফেলা হয়েছে";
-  });
+function line(r){return `${r.date} · ${r.title}: ✅${r.right} ❌${r.wrong} ⏭${r.total-r.right-r.wrong} · ${T("নম্বর","Score")} ${r.score}/${r.total}`}
+function result(r,x){
+ frame(T("ফলাফল","Result"),stats);el("div",line(r),"card");
+ x.qs.forEach((q,n)=>mcq(q,n,x.ans[n],null,true));
 }
-load("in") ? home() : login();
+function stats(){
+ frame(T("পরিসংখ্যান","Statistics"),stats);const h=me().history;
+ const sum=k=>h.reduce((s,r)=>s+r[k],0),done=sum("right")+sum("wrong");
+ el("div",T("পরীক্ষা: ","Exams: ")+h.length+" · "+T("সঠিকের হার: ","Accuracy: ")+(done?Math.round(sum("right")*100/done):0)+"%","card");
+ h.forEach(r=>el("div",line(r),"card"));
+}
+function qbank(){
+ frame(T("প্রশ্ন ব্যাংক","Question Bank"),qbank);
+ CATS.filter(c=>EXAM[c[0]]).forEach(c=>{el("h4",catName(c));EXAM[c[0]].t.forEach(t=>el("button",T(t[0],t[1]),"",()=>go(study,T(t[0],t[1]),t[2])))});
+}
+function printPdf(title,qs){
+ const p=document.getElementById("print");p.innerHTML="";el("h2","EDUcoach: "+title,"",null,p);
+ qs.forEach(([q,o,a],n)=>el("p",(n+1)+". "+q+" — "+o[a],"",null,p));window.print();
+}
+function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);CATS.filter(c=>EXAM[c[0]]).forEach(c=>el("button","📄 "+catName(c),"",()=>go(modes,c,"pdf")))}
+function planner(){
+ frame(T("স্টাডি প্ল্যানার","Study Planner"),planner);
+ const i=el("input");i.placeholder=T("আজ কী পড়বেন?","What will you study?");
+ el("button",T("যোগ করুন","Add"),"primary",()=>{if(i.value.trim()){me().plan.push({t:i.value,done:false});set("users",users);render()}});
+ me().plan.forEach((p,n)=>{const r=el("div","","row card");const c=el("input","","",null,r);c.type="checkbox";c.checked=p.done;c.onchange=()=>{p.done=c.checked;set("users",users)};el("span",p.t,"",null,r);el("button","🗑","",()=>{me().plan.splice(n,1);set("users",users);render()},r)});
+}
+function notes(){frame(T("নোটিফিকেশন","Notifications"),null);el("div",T("EDUcoach-এ স্বাগতম! আজ অন্তত একটি পরীক্ষা দিন।","Welcome to EDUcoach! Take at least one exam today."),"card")}
+function profile(){
+ frame(T("আমার অ্যাকাউন্ট","My Account"),null);const u=me();
+ img(u.photo||"icon-192.png","avatar");el("div",u.name+"\n📱 "+u.mobile+"\n✉️ "+u.email,"card").style.whiteSpace="pre-line";
+ el("p",T("ছবি বদলান","Change photo"));const f=el("input");f.type="file";f.accept="image/*";
+ f.onchange=()=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,160,160);u.photo=c.toDataURL("image/jpeg",.8);set("users",users);render()};i.src=URL.createObjectURL(f.files[0])};
+ el("button","🚪 "+T("লগআউট","Logout"),"primary",()=>{uid=null;set("uid",null);go(auth)});
+}
+me()?go(home):go(auth);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
-<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
