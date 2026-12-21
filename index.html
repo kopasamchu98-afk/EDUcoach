@@ -33,6 +33,15 @@ nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:460px;margin:auto;
 nav button{border:0;box-shadow:none;text-align:center;font-size:12px;padding:8px 0;margin:0;border-radius:22px;background:none;line-height:1.2}
 nav button b{display:block;font-size:26px}
 nav .on{background:var(--main);color:var(--on);font-weight:700}
+.hd{display:grid;grid-template-columns:1fr 176px 1fr;align-items:start;gap:4px;margin-bottom:6px}
+.hl{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hr button{width:42px;height:42px;padding:0;margin:0;border-radius:50%;text-align:center;font-size:18px}
+.wl{font-size:13px;font-weight:700;line-height:1.15;margin:2px 0 0;word-break:break-word}
+.wg{font-size:11px;color:var(--mute);line-height:1.1;margin:0}
+.ring{display:block;width:176px;height:176px;animation:float 3s ease-in-out infinite}
+.ring text{font-size:10px;font-weight:700;letter-spacing:.5px;fill:var(--ink)}
+h3.pt{margin:10px 0 6px;font-size:20px}
 .logo{display:block;margin:8px auto;height:84px;background:#fff;border-radius:18px;padding:4px}
 .bigl{height:150px;animation:float 3s ease-in-out infinite}
 .pbtn{width:54px;height:54px;min-width:54px!important;padding:0!important;border-radius:50%;overflow:hidden}
@@ -98,7 +107,9 @@ let lang=get("lang","bn"), users=get("users",[]), uid=get("uid",null), view, exa
 const T=(b,e)=>lang==="bn"?b:e, P=s=>{const a=s.split("|");return lang==="bn"?a[0]:(a[1]??a[0])}, me=()=>users[uid];
 document.documentElement.dataset.theme=get("theme","light");
 function el(tag,text,cls,click,parent=app){const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;if(click)e.onclick=click;parent.appendChild(e);return e}
-function go(f,...a){view=()=>f(...a);render();scrollTo(0,0)}
+const stack=[];
+function go(f,...a){view=()=>f(...a);stack.push(view);history.pushState(null,"");render();scrollTo(0,0)}
+addEventListener("popstate",()=>{if(stack.length>1){stack.pop();view=stack[stack.length-1];render()}});
 function render(){app.innerHTML="";nav.innerHTML="";document.documentElement.lang=lang;view()}
 function img(src,cls,parent=app){const i=el("img","",cls,null,parent);i.src=src;return i}
 function field(key,b,e,type="text"){
@@ -118,7 +129,7 @@ function auth(reg){
    const h=await hash(draft.pw||""),id=(draft.id||"").trim().toLowerCase();
    const n=users.findIndex(u=>(u.mobile===id||u.email===id)&&u.pw===h);
    if(n<0)return msg().textContent=T("তথ্য সঠিক নয়","Wrong details");
-   uid=n;set("uid",n);draft={};go(home)});
+   uid=n;set("uid",n);draft={};stack.length=0;go(home)});
   el("button",T("নতুন রেজিস্ট্রেশন","Create account"),"",()=>{draft={};go(auth,true)});
  }else{
   field("first","নামের প্রথম অংশ","First Name");field("last","নামের শেষ অংশ","Last Name");
@@ -140,20 +151,23 @@ function auth(reg){
    if(Number(d.human)!==d.a+3||!d.agree)return err(T("যাচাই ও সম্মতি দিন","Complete the check and consent"));
    if(users.some(u=>u.mobile===v("mobile")||u.email===v("email")))return err(T("অ্যাকাউন্ট আগে থেকেই আছে","Account already exists"));
    users.push({name:d.first+" "+d.last,mobile:v("mobile"),email:v("email"),pw:await hash(d.pw),history:[],plan:[]});
-   set("users",users);uid=users.length-1;set("uid",uid);draft={};go(home)});
+   set("users",users);uid=users.length-1;set("uid",uid);draft={};stack.length=0;go(home)});
   el("button",T("← লগইন পেজ","← Back to login"),"",()=>{draft={};go(auth)});
  }
  el("p","","",null).id="msg";
 }
 function greet(){const h=new Date().getHours();return P(h>=5&&h<12?"শুভ সকাল|Good morning":h<17?"শুভ অপরাহ্ন|Good afternoon":h<20?"শুভ সন্ধ্যা|Good evening":"শুভ রাত্রি|Good night")}
 function frame(title,tab,welcome){
- const u=me(),top=el("div","","top"),l=el("div","","row",null,top);
- el("button","🔔","",()=>go(notes),l);
- el("button",get("theme","light")==="dark"?"☀️":"🌙","",()=>{const t=get("theme","light")==="dark"?"light":"dark";set("theme",t);document.documentElement.dataset.theme=t;render()},l);
- langBtn(l);
- const pb=el("button","","pbtn",()=>go(profile),top);img(u.photo||"icon-192.png","pimg",pb);
- img("logo.png","logo"+(welcome?" bigl":""));
- if(welcome){const w=el("div","","center");el("h2",T("ওয়েলকাম, ","Welcome, ")+u.name,"",null,w);el("small",greet(),"mute",null,w)}else el("h3",title);
+ clearInterval(timer);
+ if(welcome){
+  const u=me(),hd=el("div","","hd"),l=el("div","","hl",null,hd),mid=el("div","","",null,hd),r=el("div","","hr",null,hd);
+  const pb=el("button","","pbtn",()=>go(profile),l);img(u.photo||"icon-192.png","pimg",pb);
+  el("p",T("Welcome, ","Welcome, ")+u.name,"wl",null,l);el("p",greet(),"wg",null,l);
+  mid.innerHTML='<svg class="ring" viewBox="0 0 176 176"><defs><path id="cp" d="M20,88 a68,68 0 1,1 136,0 a68,68 0 1,1 -136,0"/><clipPath id="cc"><circle cx="88" cy="88" r="52"/></clipPath></defs><circle cx="88" cy="88" r="57" fill="#fff" stroke="#c49a2a" stroke-width="3"/><image href="icon-512.png" x="36" y="36" width="104" height="104" clip-path="url(#cc)"/><text><textPath href="#cp" startOffset="25%" text-anchor="middle">'+T("কঠোর পরিশ্রম ও সঠিক পরিকল্পনা দিয়ে ভাগ্য বদলানো সম্ভব।","Hard work and the right plan can change your fortune.")+'</textPath></text></svg>';
+  el("button","🔔","",()=>go(notes),r);
+  el("button",get("theme","light")==="dark"?"☀️":"🌙","",()=>{const t=get("theme","light")==="dark"?"light":"dark";set("theme",t);document.documentElement.dataset.theme=t;render()},r);
+  el("button","🌐","",()=>{lang=T("en","bn");set("lang",lang);render()},r);
+ }else el("h3",title,"pt");
  [["🏠","হোম|Home",home],["🗂️","প্রশ্ন ব্যাংক|Q Bank",qbank],["📊","পরিসংখ্যান|Stats",stats],["📄","পিডিএফ|PDF",pdfs],["🗓️","প্ল্যানার|Planner",planner]].forEach(([i,t,f])=>{const b=el("button","",tab===f?"on":"",()=>go(f),nav);el("b",i,"",null,b);b.append(P(t))});
 }
 EXAM.psc={...EXAM.bcs};
@@ -321,7 +335,7 @@ function profile(){
  img(u.photo||"icon-192.png","avatar");el("div",u.name+"\n📱 "+u.mobile+"\n✉️ "+u.email,"card").style.whiteSpace="pre-line";
  el("p",T("ছবি বদলান","Change photo"));const f=el("input");f.type="file";f.accept="image/*";
  f.onchange=()=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,160,160);u.photo=c.toDataURL("image/jpeg",.8);set("users",users);render()};i.src=URL.createObjectURL(f.files[0])};
- el("button","🚪 "+T("লগআউট","Logout"),"primary",()=>{uid=null;set("uid",null);go(auth)});
+ el("button","🚪 "+T("লগআউট","Logout"),"primary",()=>{uid=null;set("uid",null);stack.length=0;go(auth)});
 }
 me()?go(home):go(auth);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
