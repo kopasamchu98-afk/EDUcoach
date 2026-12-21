@@ -44,6 +44,7 @@ nav .on{color:var(--gold);font-weight:700}
 </head>
 <body>
 <div id="app"></div><nav></nav><div id="print"></div>
+<script src="questions.js"></script>
 <script>
 // ===== প্রশ্ন যোগ করার জায়গা =====
 // বিষয়: [বাংলা নাম, English name, [ [প্রশ্ন, [৪টি অপশন], সঠিক ক্রম 0-3], ... ]]
@@ -65,6 +66,12 @@ const BANK=[
 const NURSE=[
 ["বাংলা","Bangla",BCS[0][2]],["ইংরেজি","English",BCS[1][2]],["সাধারণ জ্ঞান","General Knowledge",[...BCS[2][2],...BCS[3][2]]],
 ["নার্সিং প্রফেশনাল","Nursing Professional",[["স্বাভাবিক দেহ তাপমাত্রা প্রায়?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],["ইনসুলিন কোথা থেকে নিঃসৃত হয়?",["যকৃত","অগ্ন্যাশয়","কিডনি","প্লীহা"],1]]]];
+const X=a=>a.map(r=>[r[0],r.slice(1),0]);
+BANK.forEach(t=>t[2]=[...t[2]]);NURSE.forEach(t=>t[2]=[...t[2]]);
+Q.bcs.forEach((a,i)=>BCS[i][2].push(...X(a)));
+Q.bank.forEach((a,i)=>BANK[i][2].push(...X(a)));
+Q.nurse.forEach((a,i)=>NURSE[i][2].push(...X(a)));
+[BCS,BANK,NURSE].forEach(S=>S.forEach(t=>t[2]=t[2].map(q=>{const c=q[1][q[2]],o=[...q[1]].sort(()=>Math.random()-.5);return [q[0],o,o.indexOf(c)]})));
 const EXAM={bcs:{t:BCS,size:200,min:120,neg:.5,tests:120},bank:{t:BANK,size:100,min:60,neg:.25,tests:100},nurse:{t:NURSE,size:100,min:60,neg:.5,tests:100}};
 const CATS=[["bcs","🏛️","বিসিএস","BCS"],["bank","🏦","ব্যাংক","Bank"],["academic","🎓","একাডেমিক","Academic"],["nurse","🩺","নার্সিং ও মিডওয়াইফারি","Nursing & Midwifery"],["govt","🏢","সরকারি চাকরি","Govt Jobs"],["jobs","🧩","জব সলিউশন","Job Solution"]];
 const VIVA=["নিজের সম্পর্কে বলুন।|Tell us about yourself.","কেন এই চাকরি করতে চান?|Why do you want this job?","আপনার জেলার বিশেষত্ব কী?|What is your district known for?","আপনার পঠিত বিষয় দেশের কী কাজে লাগে?|How does your subject help the country?","পাঁচ বছর পর নিজেকে কোথায় দেখেন?|Where do you see yourself in five years?"];
