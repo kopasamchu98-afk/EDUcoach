@@ -102,7 +102,7 @@ const NURSE=[
 ["বাংলা","Bangla",BCS[0][2]],["ইংরেজি","English",BCS[1][2]],["সাধারণ জ্ঞান","General Knowledge",[...BCS[2][2],...BCS[3][2]]],
 ["নার্সিং প্রফেশনাল","Nursing Professional",[["স্বাভাবিক দেহ তাপমাত্রা প্রায়?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],["ইনসুলিন কোথা থেকে নিঃসৃত হয়?",["যকৃত","অগ্ন্যাশয়","কিডনি","প্লীহা"],1]]]];
 const X=a=>a.map(r=>[r[0],r.slice(1),0]);
-NURSE.push(["নার্সিং প্রফেশনাল ১","Nursing Professional 1",[]],["নার্সিং প্রফেশনাল ২","Nursing Professional 2",[]]);
+NURSE.push(["নার্সিং প্রফেশনাল ১","Nursing Professional 1",[]],["নার্সিং প্রফেশনাল ২","Nursing Professional 2",[]],["গণিত","Mathematics",[]]);
 BANK.forEach(t=>t[2]=[...t[2]]);NURSE.forEach(t=>t[2]=[...t[2]]);
 Q.bcs.forEach((a,i)=>BCS[i][2].push(...X(a)));
 Q.bank.forEach((a,i)=>BANK[i][2].push(...X(a)));
