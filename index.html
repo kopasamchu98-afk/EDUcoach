@@ -226,10 +226,10 @@ function mcq(q,n,pick,onPick,showBtn){
  const [text,o,a]=q,d=el("div","","card");el("b",(n+1)+". "+text,"",null,d);
  const g=el("div","","opts",null,d);
  const bs=o.map((t,k)=>el("button",KEY[k]+t,pick===k?"sel":"",onPick?()=>onPick(k):null,g));
- el("button","🚩 "+T("রিপোর্ট","Report"),"mini",function(){const u=me();ensure(u);if(!u.reports.includes(text)){u.reports.push(text);set("users",users);addNote(T("প্রশ্ন রিপোর্ট করা হয়েছে","A question was reported"))}this.textContent="✅ "+T("রিপোর্ট হয়েছে","Reported")},d);
+ const rep=function(){const u=me();ensure(u);if(!u.reports.includes(text)){u.reports.push(text);set("users",users);addNote(T("প্রশ্ন রিপোর্ট করা হয়েছে","A question was reported"))}this.textContent="✅ "+T("রিপোর্ট হয়েছে","Reported")};
  if(showBtn)el("button",T("উত্তর দেখুন","Show answer"),"",function(){
   bs[a].className="ok";if(pick!==undefined&&pick!==a)bs[pick].className="no";
-  el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);this.remove()},d);
+  el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);el("button","🚩 "+T("রিপোর্ট","Report"),"mini",rep,d);this.remove()},d);
 }
 function study(title,qs){
  frame(title,qbank);
