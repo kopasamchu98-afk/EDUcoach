@@ -54,6 +54,20 @@ h3.pt{margin:10px 0 6px;font-size:20px}
 .keys button{margin:0;padding:12px 0;text-align:center;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font-size:16px;box-shadow:none}
 .keys .f{background:#3d5bd9}.keys .o{background:#f1c453;color:#112042;font-weight:700}.keys .c{background:#d6455a}
 .story{line-height:1.9}
+.center{text-align:center}
+.rowi{display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;margin:0;padding:12px 2px}
+.rowi span.l{flex:1}
+.ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.bdg{background:#ffe3e3;color:#d33;border-radius:14px;padding:1px 12px;font-size:13px}
+.chev{color:var(--mute);font-size:22px}
+.avwrap{position:relative;width:110px;margin:8px auto}
+.avwrap .avatar{width:110px;height:110px}
+.cam{position:absolute;right:-4px;bottom:0;width:38px!important;height:38px;padding:0!important;border-radius:50%;text-align:center!important;background:var(--main);margin:0!important}
+.mini{width:auto;padding:5px 12px;border-radius:20px;font-size:12px;margin-top:8px}
+.danger{background:#d33;color:#fff;text-align:center;font-weight:700}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+.bar{height:12px;background:var(--main);border-radius:6px;margin:4px 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opts button{margin:0;border:1.5px solid var(--main);border-radius:22px;padding:8px 12px;box-shadow:none}
 .opts .sel{background:var(--main);color:var(--on)}
@@ -88,6 +102,7 @@ const NURSE=[
 ["বাংলা","Bangla",BCS[0][2]],["ইংরেজি","English",BCS[1][2]],["সাধারণ জ্ঞান","General Knowledge",[...BCS[2][2],...BCS[3][2]]],
 ["নার্সিং প্রফেশনাল","Nursing Professional",[["স্বাভাবিক দেহ তাপমাত্রা প্রায়?",["৩৫°C","৩৭°C","৩৯°C","৪১°C"],1],["ইনসুলিন কোথা থেকে নিঃসৃত হয়?",["যকৃত","অগ্ন্যাশয়","কিডনি","প্লীহা"],1]]]];
 const X=a=>a.map(r=>[r[0],r.slice(1),0]);
+NURSE.push(["নার্সিং প্রফেশনাল ১","Nursing Professional 1",[]],["নার্সিং প্রফেশনাল ২","Nursing Professional 2",[]]);
 BANK.forEach(t=>t[2]=[...t[2]]);NURSE.forEach(t=>t[2]=[...t[2]]);
 Q.bcs.forEach((a,i)=>BCS[i][2].push(...X(a)));
 Q.bank.forEach((a,i)=>BANK[i][2].push(...X(a)));
@@ -150,7 +165,7 @@ function auth(reg){
    if((d.pw||"").length<6||d.pw!==d.pw2)return err(T("পাসওয়ার্ড ঠিক করুন","Check your password"));
    if(Number(d.human)!==d.a+3||!d.agree)return err(T("যাচাই ও সম্মতি দিন","Complete the check and consent"));
    if(users.some(u=>u.mobile===v("mobile")||u.email===v("email")))return err(T("অ্যাকাউন্ট আগে থেকেই আছে","Account already exists"));
-   users.push({name:d.first+" "+d.last,mobile:v("mobile"),email:v("email"),pw:await hash(d.pw),history:[],plan:[]});
+   users.push({name:d.first+" "+d.last,mobile:v("mobile"),email:v("email"),pw:await hash(d.pw),history:[],plan:[],notes:[],reports:[],joined:new Date().toLocaleDateString()});
    set("users",users);uid=users.length-1;set("uid",uid);draft={};stack.length=0;go(home)});
   el("button",T("← লগইন পেজ","← Back to login"),"",()=>{draft={};go(auth)});
  }
@@ -211,6 +226,7 @@ function mcq(q,n,pick,onPick,showBtn){
  const [text,o,a]=q,d=el("div","","card");el("b",(n+1)+". "+text,"",null,d);
  const g=el("div","","opts",null,d);
  const bs=o.map((t,k)=>el("button",KEY[k]+t,pick===k?"sel":"",onPick?()=>onPick(k):null,g));
+ el("button","🚩 "+T("রিপোর্ট","Report"),"mini",function(){const u=me();ensure(u);if(!u.reports.includes(text)){u.reports.push(text);set("users",users);addNote(T("প্রশ্ন রিপোর্ট করা হয়েছে","A question was reported"))}this.textContent="✅ "+T("রিপোর্ট হয়েছে","Reported")},d);
  if(showBtn)el("button",T("উত্তর দেখুন","Show answer"),"",function(){
   bs[a].className="ok";if(pick!==undefined&&pick!==a)bs[pick].className="no";
   el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);this.remove()},d);
@@ -236,8 +252,8 @@ function paper(){
 function submit(){
  clearInterval(timer);let right=0,wrong=0;
  exam.qs.forEach((q,n)=>{if(exam.ans[n]===undefined)return;exam.ans[n]===q[2]?right++:wrong++});
- const r={title:exam.title,right,wrong,total:exam.qs.length,score:right-wrong*exam.neg,date:new Date().toLocaleDateString()};
- me().history.unshift(r);set("users",users);go(result,r,exam);
+ const r={ts:Date.now(),title:exam.title,right,wrong,total:exam.qs.length,score:right-wrong*exam.neg,date:new Date().toLocaleDateString()};
+ me().history.unshift(r);ensure(me());addNote(T("পরীক্ষা সম্পন্ন: ","Exam done: ")+exam.title);set("users",users);go(result,r,exam);
 }
 function line(r){return `${r.date} · ${r.title}: ✅${r.right} ❌${r.wrong} ⏭${r.total-r.right-r.wrong} · ${T("নম্বর","Score")} ${r.score}/${r.total}`}
 function result(r,x){
@@ -265,7 +281,6 @@ function planner(){
  el("button",T("যোগ করুন","Add"),"primary",()=>{if(i.value.trim()){me().plan.push({t:i.value,done:false});set("users",users);render()}});
  me().plan.forEach((p,n)=>{const r=el("div","","row card");const c=el("input","","",null,r);c.type="checkbox";c.checked=p.done;c.onchange=()=>{p.done=c.checked;set("users",users)};el("span",p.t,"",null,r);el("button","🗑","",()=>{me().plan.splice(n,1);set("users",users);render()},r)});
 }
-function notes(){frame(T("নোটিফিকেশন","Notifications"),null);el("div",T("EDUcoach-এ স্বাগতম! আজ অন্তত একটি পরীক্ষা দিন।","Welcome to EDUcoach! Take at least one exam today."),"card")}
 
 // ---- ক্যালকুলেটর ----
 let cx="",cdeg=true,cans=0,cout="";
@@ -330,12 +345,132 @@ function curView(i){
  const c=CUR[i];frame(P(c[0]),home);el("div",c[1],"card story");
  c[2].forEach(([q,a],n)=>{const d=el("div","","card");el("b",(n+1)+". "+q,"",null,d);el("p","উত্তর: "+a,"ans",null,d)});
 }
+
+// ---- প্রোফাইল ও সেটিংস ----
+const CONTACT={email:"",phone:""};
+function ensure(u){u.notes??=[];u.reports??=[];u.history??=[];u.id??=("ED"+Math.random().toString(36).slice(2,8)).toUpperCase();set("users",users)}
+function addNote(t){const u=me();u.notes.unshift({t,d:new Date().toLocaleDateString(),read:false});u.notes.length=Math.min(u.notes.length,30);set("users",users)}
+function sub(title,desc){frame(title,null);if(desc)el("p",P(desc),"mute")}
+function rowi(icon,color,label,fn,badge){
+ const b=el("button","","rowi",fn);const ic=el("span",icon,"ic",null,b);ic.style.background=color;
+ el("span",P(label),"l",null,b);if(badge!==undefined)el("span",String(badge),"bdg",null,b);el("span","›","chev",null,b);
+}
+function pickPhoto(){
+ const f=document.createElement("input");f.type="file";f.accept="image/*";
+ f.onchange=()=>{if(!f.files[0])return;const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const z=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-z)/2,(i.height-z)/2,z,z,0,0,160,160);me().photo=c.toDataURL("image/jpeg",.8);set("users",users);render()};i.src=URL.createObjectURL(f.files[0])};f.click();
+}
 function profile(){
- frame(T("আমার অ্যাকাউন্ট","My Account"),null);const u=me();
- img(u.photo||"icon-192.png","avatar");el("div",u.name+"\n📱 "+u.mobile+"\n✉️ "+u.email,"card").style.whiteSpace="pre-line";
- el("p",T("ছবি বদলান","Change photo"));const f=el("input");f.type="file";f.accept="image/*";
- f.onchange=()=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,160,160);u.photo=c.toDataURL("image/jpeg",.8);set("users",users);render()};i.src=URL.createObjectURL(f.files[0])};
- el("button","🚪 "+T("লগআউট","Logout"),"primary",()=>{uid=null;set("uid",null);stack.length=0;go(auth)});
+ const u=me();ensure(u);frame(T("আমার প্রোফাইল","My Profile"),null);
+ const w=el("div","","avwrap");img(u.photo||"icon-192.png","avatar",w);el("button","📷","cam",pickPhoto,w);
+ const n=el("h3",u.name,"center");n.style.margin="4px 0";el("p",u.mobile||u.email,"mute center");
+ const unread=u.notes.filter(x=>!x.read).length;
+ rowi("👤","#10b981","ব্যক্তিগত তথ্য|Personal Info",()=>{draft={...u};go(personal)});
+ rowi("🔒","#f59e0b","পাসওয়ার্ড পরিবর্তন|Change Password",()=>{draft={};go(chPw)});
+ rowi("✏️","#e11dd8","অ্যাভাটার এডিট|Edit Avatar",()=>go(avatarEdit));
+ rowi("📈","#f97316","অ্যাক্টিভিটি|Activity",()=>go(activity));
+ rowi("🔔","#ef4444","নোটিফিকেশনস|Notifications",()=>go(notes),unread);
+ rowi("🚩","#ef4444","রিপোর্টেড প্রশ্ন|Reported Questions",()=>go(reports),u.reports.length);
+ rowi("🕘","#10b981","হিস্ট্রি|History",()=>go(historyPg),u.history.length);
+ rowi("ℹ️","#a855f7","আমাদের সম্পর্কে|About Us",()=>go(about));
+ rowi("📄","#f43f5e","নীতিমালা|Terms",()=>go(terms));
+ rowi("🔐","#0ea5e9","গোপনীয়তা নীতি|Privacy Policy",()=>go(privacy));
+ rowi("☎️","#10b981","যোগাযোগ ও পলিসি|Contact & Policy",()=>go(contact));
+ rowi("❓","#8b5cf6","সাধারণ জিজ্ঞাসা (FAQ)|FAQ",()=>go(faq));
+ rowi("⚙️","#14b8a6","অ্যাপ সেটিংস|App Settings",()=>go(appSettings));
+ rowi("🪪","#3b82f6","অ্যাকাউন্ট ইনফো|Account Info",()=>go(acctInfo));
+ rowi("🗑️","#ef4444","অ্যাকাউন্ট ডিলিট|Delete Account",()=>{draft={};go(delAcct)});
+ rowi("🚪","#64748b","লগ আউট|Log out",()=>{uid=null;set("uid",null);stack.length=0;go(auth)});
+}
+function personal(){
+ sub(T("ব্যক্তিগত তথ্য","Personal Info"),"নাম, মোবাইল, ইমেইল সহ সব তথ্য বদলে সেভ করুন।|Edit your details and save.");
+ field("name","নাম","Name");field("mobile","মোবাইল নম্বর","Mobile","tel");field("email","ইমেইল","Email","email");field("nation","জাতীয়তা","Nationality");
+ el("label",T("জন্ম তারিখ","Date of birth"),"mute");field("dob","","","date");
+ const g=el("select");[["m","পুরুষ|Male"],["f","নারী|Female"],["o","অন্যান্য|Other"]].forEach(([v,t])=>el("option",P(t),"",null,g).value=v);g.value=draft.gender||"m";g.onchange=()=>draft.gender=g.value;
+ const r=el("select");[["student","ছাত্র/ছাত্রী|Student"],["job","চাকরি প্রার্থী|Job seeker"]].forEach(([v,t])=>el("option",P(t),"",null,r).value=v);r.value=draft.role||"student";r.onchange=()=>draft.role=r.value;
+ const a=el("textarea");a.placeholder=T("ঠিকানা","Address");a.value=draft.addr||"";a.rows=3;a.oninput=()=>draft.addr=a.value;a.style.cssText="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit";
+ const msg=el("p","","center");
+ el("button",T("সেভ করুন","Save"),"primary",()=>{
+  const d=draft,m=(d.mobile||"").trim().toLowerCase(),e=(d.email||"").trim().toLowerCase();
+  if(!(d.name||"").trim()||!m||!e)return msg.textContent=T("নাম, মোবাইল ও ইমেইল দিন","Name, mobile and email are required");
+  if(users.some((x,k)=>k!==uid&&(x.mobile===m||x.email===e)))return msg.textContent=T("এই নম্বর বা ইমেইল অন্য অ্যাকাউন্টে আছে","Already used by another account");
+  Object.assign(me(),{name:d.name.trim(),mobile:m,email:e,nation:d.nation,dob:d.dob,gender:d.gender,role:d.role,addr:d.addr});set("users",users);msg.textContent="✅ "+T("সেভ হয়েছে","Saved");
+ });
+}
+function chPw(){
+ sub(T("পাসওয়ার্ড পরিবর্তন","Change Password"),"নিরাপত্তার জন্য বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট করুন।|Use your current password to set a new one.");
+ field("cur","বর্তমান পাসওয়ার্ড","Current password","password");field("n1","নতুন পাসওয়ার্ড (কমপক্ষে ৬)","New password (min 6)","password");field("n2","পাসওয়ার্ড নিশ্চিত করুন","Confirm password","password");
+ const msg=el("p","","center");
+ el("button",T("পাসওয়ার্ড পরিবর্তন করুন","Change password"),"primary",async()=>{
+  if(await hash(draft.cur||"")!==me().pw)return msg.textContent=T("বর্তমান পাসওয়ার্ড ভুল","Current password is wrong");
+  if((draft.n1||"").length<6||draft.n1!==draft.n2)return msg.textContent=T("নতুন পাসওয়ার্ড ঠিক করুন","Check the new password");
+  me().pw=await hash(draft.n1);set("users",users);draft={};msg.textContent="✅ "+T("পাসওয়ার্ড বদলেছে","Password changed");
+ });
+}
+let av={e:"🙂",c:"#7c5cff"};
+function avatarEdit(){
+ sub(T("অ্যাভাটার এডিট","Edit Avatar"),"একটি ইমোজি ও রং বেছে প্রোফাইল ছবি বানান। নিজের ছবি দিতে প্রোফাইলে 📷 চাপুন।|Pick an emoji and colour. To use your own photo tap 📷 on the profile.");
+ const cv=document.createElement("canvas");cv.width=cv.height=160;cv.style.cssText="display:block;margin:10px auto;width:160px;height:160px;border-radius:50%";app.appendChild(cv);
+ const draw=()=>{const x=cv.getContext("2d");x.fillStyle=av.c;x.fillRect(0,0,160,160);x.font="90px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(av.e,80,86)};draw();
+ const g=el("div","","grid");["🙂","😎","🤓","🧑‍🎓","👩‍🎓","👨‍⚕️","👩‍⚕️","🦁","🐯","🦅","🌟","🚀"].forEach(e=>el("button",e,"tile",()=>{av.e=e;draw()},g));
+ const c=el("div","","grid");["#7c5cff","#10b981","#f59e0b","#ef4444","#0ea5e9","#112042"].forEach(k=>{const b=el("button","","tile",()=>{av.c=k;draw()},c);b.style.background=k;b.style.height="40px"});
+ el("button","👤 "+T("প্রোফাইলে সেভ করো","Save to profile"),"primary",()=>{me().photo=cv.toDataURL("image/jpeg",.85);set("users",users);go(profile)});
+ el("button",T("রিসেট","Reset"),"danger",()=>{delete me().photo;set("users",users);go(profile)});
+}
+function activity(){
+ sub(T("অ্যাক্টিভিটি","Activity"),"আপনার পরীক্ষা ও সঠিক উত্তরের সারাংশ এবং শেষ ৭ দিনের অনুশীলন।|Summary of your exams and the last 7 days.");
+ const h=me().history,sum=k=>h.reduce((a,r)=>a+r[k],0),done=sum("right")+sum("wrong");
+ el("div",T("মোট পরীক্ষা: ","Exams: ")+h.length+"\n"+T("উত্তর দেওয়া: ","Answered: ")+done+"\n"+T("সঠিকের হার: ","Accuracy: ")+(done?Math.round(sum("right")*100/done):0)+"%","card").style.whiteSpace="pre-line";
+ for(let d=6;d>=0;d--){const day=new Date(Date.now()-d*864e5),n=h.filter(r=>r.ts&&new Date(r.ts).toDateString()===day.toDateString()).length;
+  const row=el("div","","row");el("span",day.toLocaleDateString(lang==="bn"?"bn-BD":"en-US",{weekday:"short"}),"mute",null,row).style.width="48px";const b=el("div","","bar",null,row);b.style.width=(n*40+4)+"px";el("span",String(n),"mute",null,row)}
+}
+function notes(){
+ const u=me();ensure(u);sub(T("নোটিফিকেশনস","Notifications"),"পরীক্ষা শেষ বা রিপোর্টের মতো ঘটনার বার্তা এখানে জমা হয়।|Messages about exams and reports appear here.");
+ if(!u.notes.length)el("div",T("নতুন কোনো বার্তা নেই","No messages"),"card");
+ u.notes.forEach(x=>{el("div",(x.read?"":"🔴 ")+x.t+"\n"+x.d,"card").style.whiteSpace="pre-line";x.read=true});set("users",users);
+}
+function reports(){
+ const u=me();sub(T("রিপোর্টেড প্রশ্ন","Reported Questions"),"কোনো প্রশ্নে ভুল পেলে প্রশ্নের নিচে 🚩 চাপুন। এখনো সার্ভার নেই, তাই তালিকা শুধু আপনার ডিভাইসে থাকে।|Tap 🚩 under a question to report it. The list stays on this device.");
+ if(!u.reports.length)el("div",T("কোনো রিপোর্ট নেই","No reports"),"card");
+ u.reports.forEach((t,k)=>{const d=el("div","","card");el("p",t,"",null,d);el("button","🗑 "+T("সরান","Remove"),"mini",()=>{u.reports.splice(k,1);set("users",users);render()},d)});
+}
+function historyPg(){
+ const u=me();sub(T("হিস্ট্রি","History"),"আপনার দেওয়া সব পরীক্ষার ফলাফল।|Results of all your exams.");
+ u.history.forEach(r=>el("div",line(r),"card"));
+ if(u.history.length)el("button","🗑 "+T("হিস্ট্রি মুছুন","Clear history"),"danger",function(){if(!this.dataset.s){this.dataset.s=1;return this.textContent=T("নিশ্চিত? আবার চাপুন","Sure? Tap again")}u.history=[];set("users",users);render()});
+}
+function about(){
+ sub(T("আমাদের সম্পর্কে","About Us"));img("logo.png","logo");
+ el("p",T("EDUcoach: বিসিএস, ব্যাংক, নার্সিং, প্রাইমারিসহ সব চাকরির পরীক্ষার প্রস্তুতির অ্যাপ। অনুশীলন, মডেল টেস্ট, পিডিএফ ও স্টাডি প্ল্যানার এক জায়গায়।","EDUcoach helps you prepare for BCS, bank, nursing, primary and other job exams: practice, model tests, PDFs and a study planner in one place."));
+ el("p",T("ভার্সন ১.০","Version 1.0"),"mute");
+ const r=el("div","","row");el("button","বাংলা","primary",()=>{lang="bn";set("lang","bn");render()},r);el("button","English","",()=>{lang="en";set("lang","en");render()},r);
+}
+function terms(){sub(T("নীতিমালা","Terms"));["অ্যাপের প্রশ্ন অনুশীলনের জন্য। এগুলো মডেল প্রশ্ন, পরীক্ষার আগে নির্ভরযোগ্য বইয়ের সাথে মিলিয়ে নিন।|Questions are for practice. They are model questions; verify with trusted books.","অ্যাপ বা এর প্রশ্ন অনুমতি ছাড়া বিক্রি বা কপি করা যাবে না।|Do not copy or sell the app or its questions without permission.","নিজের অ্যাকাউন্টের তথ্য ও পাসওয়ার্ড গোপন রাখা আপনার দায়িত্ব।|Keep your account details and password private."].forEach(t=>el("div",P(t),"card"))}
+function privacy(){sub(T("গোপনীয়তা নীতি","Privacy Policy"));["আপনার নাম, মোবাইল, ইমেইল, ছবি ও ফলাফল শুধু আপনার এই ডিভাইসের ব্রাউজার স্টোরেজে থাকে, কোনো সার্ভারে যায় না।|Your name, mobile, email, photo and results stay only in this device's browser storage; nothing is sent to a server.","পাসওয়ার্ড এনক্রিপ্টেড (হ্যাশ) আকারে রাখা হয়।|Passwords are stored as hashes.","ব্রাউজারের ডেটা মুছলে বা অ্যাপ আনইনস্টল করলে এই তথ্য হারিয়ে যাবে।|Clearing browser data or uninstalling removes this information."].forEach(t=>el("div",P(t),"card"))}
+function contact(){sub(T("যোগাযোগ ও পলিসি","Contact & Policy"));
+ if(CONTACT.email||CONTACT.phone)el("div","✉️ "+CONTACT.email+"\n📞 "+CONTACT.phone,"card").style.whiteSpace="pre-line";else el("div",T("যোগাযোগের তথ্য শীঘ্রই যুক্ত হবে।","Contact details will be added soon."),"card");
+ el("div",T("প্রশ্নে ভুল পেলে প্রশ্নের নিচে 🚩 রিপোর্ট বোতাম ব্যবহার করুন।","If you find a wrong question, use the 🚩 Report button under it."),"card")}
+function faq(){sub(T("সাধারণ জিজ্ঞাসা (FAQ)","FAQ"));
+ [["আমার তথ্য কোথায় থাকে?|Where is my data stored?","শুধু আপনার ডিভাইসে। ব্রাউজার ডেটা মুছলে হারিয়ে যায়।|Only on your device. Clearing browser data removes it."],["পাসওয়ার্ড ভুলে গেলে?|Forgot password?","এখন রিসেটের সুবিধা নেই। পাসওয়ার্ড মনে রাখুন বা নতুন অ্যাকাউন্ট খুলুন।|There is no reset yet. Remember it or create a new account."],["নেগেটিভ মার্কিং কীভাবে কাজ করে?|How does negative marking work?","প্রতিটি ভুল উত্তরে নির্দিষ্ট নম্বর কাটা যায় (বিসিএসে ০.৫, ব্যাংকে ০.২৫)।|Each wrong answer deducts marks (0.5 in BCS, 0.25 in bank)."],["উত্তর কখন দেখব?|When can I see answers?","জমা দেওয়ার পর 'উত্তর দেখুন' চাপলে।|After submitting, tap 'Show answer'."],["ভুল প্রশ্ন পেলে কী করব?|Found a wrong question?","প্রশ্নের নিচে 🚩 রিপোর্ট চাপুন।|Tap 🚩 Report under the question."]].forEach(([q,a])=>{const d=el("details");el("summary",P(q),"",null,d);el("p",P(a),"",null,d)})}
+function appSettings(){
+ sub(T("অ্যাপ সেটিংস","App Settings"),"থিম, ভাষা ও সংরক্ষিত ডেটা এখান থেকে নিয়ন্ত্রণ করুন।|Control theme, language and saved data here.");
+ el("h4",T("থিম","Theme"));const r=el("div","","row");
+ el("button","☀️ "+T("সাদা","Light"),"",()=>{set("theme","light");document.documentElement.dataset.theme="light"},r);el("button","🌙 "+T("ডার্ক","Dark"),"",()=>{set("theme","dark");document.documentElement.dataset.theme="dark"},r);
+ el("h4",T("ভাষা","Language"));const l=el("div","","row");
+ el("button","বাংলা",lang==="bn"?"primary":"",()=>{lang="bn";set("lang","bn");render()},l);el("button","English",lang==="en"?"primary":"",()=>{lang="en";set("lang","en");render()},l);
+ el("h4",T("ডেটা","Data"));
+ el("button","🗑 "+T("স্কোর, হিস্ট্রি ও প্ল্যানার মুছুন","Clear scores, history and planner"),"danger",function(){if(!this.dataset.s){this.dataset.s=1;return this.textContent=T("নিশ্চিত? আবার চাপুন","Sure? Tap again")}me().history=[];me().plan=[];set("users",users);this.textContent="✅ "+T("মুছে গেছে","Cleared")});
+}
+function acctInfo(){
+ const u=me();ensure(u);sub(T("অ্যাকাউন্ট ইনফো","Account Info"),"আপনার অ্যাকাউন্টের বিবরণ।|Your account details.");
+ el("div","ID: "+u.id+"\n"+T("নাম: ","Name: ")+u.name+"\n"+T("মোবাইল: ","Mobile: ")+u.mobile+"\n"+T("ইমেইল: ","Email: ")+u.email+"\n"+T("যোগ দিয়েছেন: ","Joined: ")+(u.joined||"—")+"\n"+T("পরীক্ষা: ","Exams: ")+u.history.length,"card").style.whiteSpace="pre-line";
+ el("button","📋 "+T("আইডি কপি","Copy ID"),"",function(){navigator.clipboard&&navigator.clipboard.writeText(u.id);this.textContent="✅ "+u.id});
+}
+function delAcct(){
+ sub(T("অ্যাকাউন্ট ডিলিট","Delete Account"),"অ্যাকাউন্ট ও এর সব তথ্য এই ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যায় না।|Your account and all its data will be removed from this device. This cannot be undone.");
+ field("pw","পাসওয়ার্ড দিন","Enter password","password");const msg=el("p","","center");
+ el("button","🗑 "+T("অ্যাকাউন্ট ডিলিট করুন","Delete my account"),"danger",async()=>{
+  if(await hash(draft.pw||"")!==me().pw)return msg.textContent=T("পাসওয়ার্ড ভুল","Wrong password");
+  users.splice(uid,1);set("users",users);uid=null;set("uid",null);draft={};stack.length=0;go(auth)});
 }
 me()?go(home):go(auth);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
