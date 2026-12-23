@@ -1,18 +1,32 @@
-name: Live news
-on:
-  schedule:
-    - cron: "17 * * * *"
-  workflow_dispatch:
-permissions:
-  contents: write
-jobs:
-  news:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 update_news.py
-      - run: |
-          git config user.name news
-          git config user.email news@users.noreply.github.com
-          git add news.json
-          git diff --cached --quiet || (git commit -m news && git push)
+(()=>{
+const css=document.createElement("style");css.textContent=`
+.ln{margin:14px 0;text-align:left}
+.lnh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:4px}.lnh i{font-style:normal;margin-right:4px}.lnh button{border:0;box-shadow:none;background:none;color:#1457d9;font-weight:700;width:auto;margin:0}
+.lnl{display:flex;gap:14px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding:6px 6px 16px}
+.lnc{position:relative;flex:0 0 40%;aspect-ratio:1;border-radius:22px;overflow:hidden;background:#fff8cc;color:#122044;box-shadow:0 6px 14px #0003;cursor:pointer}
+.lnc img{width:100%;height:100%;object-fit:cover}
+.lnc div{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 8px;font-size:12px;line-height:1.3;max-height:65%;overflow:hidden;color:#fff;background:linear-gradient(transparent,#000d)}
+.lnm{position:fixed;inset:0;z-index:999;background:#fff;color:#122044;overflow:auto;padding:16px}.lnm img{max-width:100%;border-radius:10px}
+.lnr{display:flex;gap:10px;margin:12px 0;cursor:pointer}.lnr img{width:90px;height:60px;object-fit:cover;border-radius:8px}.lnr small{display:block;color:#666}`;document.head.appendChild(css);
+const add=(p,t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
+const URL_="https://raw.githubusercontent.com/kopasamchu98-afk/EDUcoach/main/news.json";
+window.getNews=async()=>{try{return await (await fetch(URL_+"?t="+Date.now(),{cache:"no-store"})).json()}catch(e){return []}};
+const modal=()=>{const m=add(document.body,"div","","lnm");add(m,"button","← ফিরুন").onclick=()=>m.remove();return m};
+window.openNews=n=>{const m=modal();add(m,"h3",n.title);if(n.image)add(m,"img").src=n.image;
+ const w=(n.summary||n.text||"").split(/\s+/);add(m,"p",w.slice(0,50).join(" ")+(w.length>50?"…":""));
+ const p=add(m,"p");p.style.textAlign="right";const a=add(p,"a","বিস্তারিত");a.href=n.link;a.target="_blank"};
+const rows=(p,list)=>list.forEach(n=>{const r=add(p,"div","","lnr");if(n.image)add(r,"img").src=n.image;const t=add(r,"div",n.title);add(t,"small",new Date(n.date).toLocaleString("bn-BD"));r.onclick=()=>openNews(n)});
+let t1,t2;
+window.liveNews=parent=>{clearInterval(t1);clearInterval(t2);const box=add(parent,"div","","ln"),h=add(box,"div","","lnh"),left=add(h,"span","লাইভ নিউজ");
+ left.prepend(Object.assign(document.createElement("i"),{textContent:"🔴"}));
+ let all=[];add(h,"button","All").onclick=()=>{const m=modal();add(m,"h3","সকল লাইভ নিউজ");rows(m,all)};
+ const l=add(box,"div","","lnl");let seen="";
+ const load=async()=>{const got=await getNews();if(!box.isConnected)return;all=got;
+  const top=all.filter(n=>Date.now()-Date.parse(n.date)<864e5).slice(0,10),key=top.map(n=>n.link).join();
+  if(key===seen&&l.childElementCount)return;seen=key;l.textContent="";
+  if(!top.length)return add(l,"p","গত ২৪ ঘণ্টার খবর এখনো আসেনি।");
+  top.forEach(n=>{const c=add(l,"div","","lnc");if(n.image)add(c,"img").src=n.image;add(c,"div",n.title);c.onclick=()=>openNews(n)})};
+ load();t2=setInterval(()=>box.isConnected?load():clearInterval(t2),3e5);
+ t1=setInterval(()=>{if(!box.isConnected)return clearInterval(t1);const c=l.firstElementChild;if(!c)return;
+  l.scrollLeft=l.scrollLeft+l.clientWidth>=l.scrollWidth-5?0:l.scrollLeft+c.offsetWidth+8},2000)};
+})();
