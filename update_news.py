@@ -18,12 +18,9 @@ dated=any(when(i) for i in items)
 if not items: raise SystemExit("no items in feed")
 print("items",len(items),"dated",dated)
 for i in items:
-    d=when(i) if dated else now
-    if d is None or now-d>timedelta(hours=24): continue
-    link=i.findtext("link");t=i.find("{http://search.yahoo.com/mrss/}thumbnail")
-    n={"title":i.findtext("title"),"link":link,"date":d.isoformat(),"text":i.findtext("description") or "","image":t.get("url") if t is not None else ""}
-    for k in("q","summary"):
-        if k in old.get(link,{}): n[k]=old[link][k]
-    out.append(n)
-out.sort(key=lambda n:n["date"],reverse=True)
-json.dump(out[:10],open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    link=i.findtext("link");prev=old.get(link,{})
+    d=when(i) or (datetime.fromisoformat(prev["date"]) if prev else now)
+    t=i.find("{http://search.yahoo.com/mrss/}thumbnail")
+    old[link]={**prev,"title":i.findtext("title"),"link":link,"date":d.astimezone(timezone.utc).isoformat(),"text":i.findtext("description") or "","image":t.get("url") if t is not None else ""}
+out=sorted(old.values(),key=lambda n:n["date"],reverse=True)
+json.dump(out[:500],open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
