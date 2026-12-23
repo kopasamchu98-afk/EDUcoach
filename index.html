@@ -293,7 +293,7 @@ function printPdf(title,qs){
  qs.forEach(([q,o,a],n)=>el("p",(n+1)+". "+q+" — "+o[a],"",null,p));window.print();
 }
 function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);CATS.filter(c=>EXAM[c[0]]&&c[0]!=="jobs"&&c[0]!=="current").forEach(c=>el("button","📄 "+catName(c),"",()=>go(modes,c,"pdf")));
- [["কারেন্ট অ্যাফেয়ার্স ডিসেম্বর ২০২৬",CURT],["জব সলিউশন ডিসেম্বর ২০২৬",JOBS]].forEach(([n,S])=>{const q=S.flatMap(t=>t[2]);el("h4","📁 "+n);q.length?el("button","📄 প্রশ্নপত্র ("+q.length+")","",()=>printPdf(n,q)):el("div","শিগগিরই যোগ হবে","card")});}
+ [["কারেন্ট অ্যাফেয়ার্স ডিসেম্বর ২০২৬",CURT],["জব সলিউশন ডিসেম্বর ২০২৬",JOBS]].forEach(([n,S])=>{const q=S.flatMap(t=>t[2]);el("h4","📁 "+T(n,S===CURT?"Current Affairs December 2026":"Job Solution December 2026"));q.length?el("button",T("📄 প্রশ্নপত্র (","📄 Question paper (")+q.length+")","",()=>printPdf(n,q)):el("div",T("শিগগিরই যোগ হবে","Coming soon"),"card")});}
 function planner(){
  frame(T("স্টাডি প্ল্যানার","Study Planner"),planner);
  const i=el("input");i.placeholder=T("আজ কী পড়বেন?","What will you study?");

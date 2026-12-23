@@ -3,9 +3,9 @@ from email.utils import parsedate_to_datetime as pd
 from datetime import datetime,timezone,timedelta
 try: old={n["link"]:n for n in json.load(open("news.json",encoding="utf-8"))}
 except Exception: old={}
-req=urllib.request.Request("https://feeds.bbci.co.uk/bengali/rss.xml",headers={"User-Agent":"Mozilla/5.0"})
-root=ET.fromstring(urllib.request.urlopen(req,timeout=30).read())
-now=datetime.now(timezone.utc);out=[]
+FEEDS=[("bn","https://feeds.bbci.co.uk/bengali/rss.xml"),("bn","https://www.prothomalo.com/feed"),
+ ("en","https://feeds.bbci.co.uk/news/world/asia/rss.xml"),("en","https://www.thedailystar.net/frontpage/rss.xml")]
+now=datetime.now(timezone.utc)
 def when(i):
     s=i.findtext("pubDate") or i.findtext("{http://purl.org/dc/elements/1.1/}date")
     if not s: return None
@@ -13,14 +13,34 @@ def when(i):
     except Exception:
         try: return datetime.fromisoformat(s.replace("Z","+00:00"))
         except Exception: return None
-items=list(root.iter("item"))
-dated=any(when(i) for i in items)
-if not items: raise SystemExit("no items in feed")
-print("items",len(items),"dated",dated)
-for i in items:
-    link=i.findtext("link");prev=old.get(link,{})
-    d=when(i) or (datetime.fromisoformat(prev["date"]) if prev else now)
-    t=i.find("{http://search.yahoo.com/mrss/}thumbnail")
-    old[link]={**prev,"title":i.findtext("title"),"link":link,"date":d.astimezone(timezone.utc).isoformat(),"text":i.findtext("description") or "","image":t.get("url") if t is not None else ""}
+ok=0
+A="{http://www.w3.org/2005/Atom}";M="{http://search.yahoo.com/mrss/}"
+for lang,url in FEEDS:
+    try:
+        req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+        root=ET.fromstring(urllib.request.urlopen(req,timeout=30).read())
+        items=list(root.iter("item")) or list(root.iter(A+"entry"));newest=None
+        for i in items:
+            a=i.find(A+"link")
+            link=i.findtext("link") or (a.get("href") if a is not None else None)
+            title=i.findtext("title") or i.findtext(A+"title")
+            if not link or not title: continue
+            prev=old.get(link,{})
+            d=when(i)
+            if not d:
+                v=i.findtext(A+"published") or i.findtext(A+"updated")
+                d=datetime.fromisoformat((v or prev.get("date") or now.isoformat()).replace("Z","+00:00"))
+            if d.tzinfo is None: d=d.replace(tzinfo=timezone.utc)
+            newest=max(newest or d,d)
+            t=i.find(M+"thumbnail")
+            if t is None: t=i.find(M+"content")
+            if t is None: t=i.find("enclosure")
+            old[link]={**prev,"lang":lang,"title":title,"link":link,"date":d.astimezone(timezone.utc).isoformat(),"text":i.findtext("description") or i.findtext(A+"summary") or "","image":(t.get("url") or "") if t is not None else ""}
+        ok+=bool(items)
+        print(url,"items",len(items),"newest",newest)
+    except Exception as e:
+        print("FAILED",url,e)
+if not ok: raise SystemExit("all feeds failed")
+for n in old.values(): n.setdefault("lang","bn")
 out=sorted(old.values(),key=lambda n:n["date"],reverse=True)
-json.dump(out[:500],open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
+json.dump([n for l in("bn","en") for n in [x for x in out if x["lang"]==l][:300]],open("news.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
