@@ -6,9 +6,20 @@ except Exception: old={}
 req=urllib.request.Request("https://feeds.bbci.co.uk/bengali/rss.xml",headers={"User-Agent":"Mozilla/5.0"})
 root=ET.fromstring(urllib.request.urlopen(req,timeout=30).read())
 now=datetime.now(timezone.utc);out=[]
-for i in root.iter("item"):
-    d=pd(i.findtext("pubDate"))
-    if now-d>timedelta(hours=24): continue
+def when(i):
+    s=i.findtext("pubDate") or i.findtext("{http://purl.org/dc/elements/1.1/}date")
+    if not s: return None
+    try: return pd(s)
+    except Exception:
+        try: return datetime.fromisoformat(s.replace("Z","+00:00"))
+        except Exception: return None
+items=list(root.iter("item"))
+dated=any(when(i) for i in items)
+if not items: raise SystemExit("no items in feed")
+print("items",len(items),"dated",dated)
+for i in items:
+    d=when(i) if dated else now
+    if d is None or now-d>timedelta(hours=24): continue
     link=i.findtext("link");t=i.find("{http://search.yahoo.com/mrss/}thumbnail")
     n={"title":i.findtext("title"),"link":link,"date":d.isoformat(),"text":i.findtext("description") or "","image":t.get("url") if t is not None else ""}
     for k in("q","summary"):
