@@ -81,6 +81,7 @@ summary{font-weight:700;cursor:pointer}
 <div id="app"></div><nav></nav><div id="print"></div>
 <script src="questions.js"></script>
 <script src="newtests.js"></script>
+<script src="livenews.js"></script>
 <script>
 // ===== প্রশ্ন যোগ করার জায়গা =====
 // বিষয়: [বাংলা নাম, English name, [ [প্রশ্ন, [৪টি অপশন], সঠিক ক্রম 0-3], ... ]]
@@ -196,7 +197,7 @@ EXAM.primary={t:[["বাংলা (২০)","Bangla (20)",[...BCS[0][2]]],["ই
 const SYLP=["বাংলা (২০): ব্যাকরণ (ধ্বনি, পদ, সন্ধি, সমাস, বাগধারা, বানান) ও সাহিত্য (যুগ, লেখক, ভাষা ও মুক্তিযুদ্ধ)|Bangla (20): Grammar (phonetics, parts of speech, sandhi, samas, idioms, spelling) and literature","ইংরেজি (২০): Grammar (parts of speech, tense, voice, narration, preposition, vocabulary, idioms) ও basic literature|English (20): Grammar and basic literature","গণিত (২০): পাটিগণিত (ল.সা.গু/গ.সা.গু, ঐকিক নিয়ম, শতকরা, লাভ-ক্ষতি, ধারা), বীজগণিত ও জ্যামিতি|Mathematics (20): Arithmetic, algebra and geometry","সাধারণ জ্ঞান (২০): বাংলাদেশ ও আন্তর্জাতিক বিষয়াবলি, বিজ্ঞান ও আইসিটি|General Knowledge (20): Bangladesh and international affairs, science and ICT"];
 const catName=c=>T(c[2],c[3]);
 function home(){
- frame("",home,true);const g=el("div","","grid");CATS.forEach(c=>{const b=el("button",catName(c),"tile",()=>go(category,c),g);const i=document.createElement("b");i.textContent=c[1];b.prepend(i)});
+ frame("",home,true);window.liveNews&&liveNews(app);const g=el("div","","grid");CATS.forEach(c=>{const b=el("button",catName(c),"tile",()=>go(category,c),g);const i=document.createElement("b");i.textContent=c[1];b.prepend(i)});
 }
 function oldHome(){
  frame(T("স্বাগতম, ","Welcome, ")+me().name,home);
