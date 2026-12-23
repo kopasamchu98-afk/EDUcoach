@@ -80,6 +80,7 @@ summary{font-weight:700;cursor:pointer}
 <body>
 <div id="app"></div><nav></nav><div id="print"></div>
 <script src="questions.js"></script>
+<script src="newtests.js"></script>
 <script>
 // ===== প্রশ্ন যোগ করার জায়গা =====
 // বিষয়: [বাংলা নাম, English name, [ [প্রশ্ন, [৪টি অপশন], সঠিক ক্রম 0-3], ... ]]
@@ -107,8 +108,13 @@ BANK.forEach(t=>t[2]=[...t[2]]);NURSE.forEach(t=>t[2]=[...t[2]]);
 Q.bcs.forEach((a,i)=>BCS[i][2].push(...X(a)));
 Q.bank.forEach((a,i)=>BANK[i][2].push(...X(a)));
 Q.nurse.forEach((a,i)=>NURSE[i][2].push(...X(a)));
+const mix=a=>X(a).map(q=>{const o=[...q[1]].sort(()=>Math.random()-.5);return [q[0],o,o.indexOf(q[1][0])]});
+const JOBS=[["বাংলাদেশ","Bangladesh",mix(NEW.bd)],["আন্তর্জাতিক","International",mix(NEW.intl)],["সাধারণ জ্ঞান","General Knowledge",mix(NEW.gk)]];
+const CURT=[["ডিসেম্বর ২০২৬","December 2026",mix(NEW.current)]];
+[["Bangladesh",NEW.bd],["International",NEW.intl]].forEach(([k,a])=>{const t=BCS.find(t=>t[1].includes(k));if(t)t[2].push(...X(a));console.log("BCS",k,!!t)});
 [BCS,BANK,NURSE].forEach(S=>S.forEach(t=>t[2]=t[2].map(q=>{const c=q[1][q[2]],o=[...q[1]].sort(()=>Math.random()-.5);return [q[0],o,o.indexOf(c)]})));
 const EXAM={bcs:{t:BCS,size:200,min:120,neg:.5,tests:120},bank:{t:BANK,size:100,min:60,neg:.25,tests:100},nurse:{t:NURSE,size:100,min:60,neg:.5,tests:100}};
+EXAM.jobs={t:JOBS,size:100,min:60,neg:.25,tests:10};EXAM.current={t:CURT,size:100,min:60,neg:.25,tests:20};
 const CATS=[["bcs","🏛️","বিসিএস","BCS"],["bank","🏦","ব্যাংক","Bank"],["academic","🎓","একাডেমিক","Academic"],["nurse","🩺","নার্সিং ও মিডওয়াইফারি","Nursing & Midwifery"],["govt","🏢","সরকারি চাকরি","Govt Jobs"],["jobs","🧩","জব সলিউশন","Job Solution"],["calc","🧮","ক্যালকুলেটর","Calculator"],["news","📰","নিউজ","News"],["video","🎬","ভিডিও","Video"],["primary","🎒","প্রাইমারি","Primary"],["psc","📜","পিএসসি/অন্যান্য","PSC/Others"],["current","🌍","কারেন্ট অ্যাফেয়ার্স","Current Affairs"]];
 const VIVA=["নিজের সম্পর্কে বলুন।|Tell us about yourself.","কেন এই চাকরি করতে চান?|Why do you want this job?","আপনার জেলার বিশেষত্ব কী?|What is your district known for?","আপনার পঠিত বিষয় দেশের কী কাজে লাগে?|How does your subject help the country?","পাঁচ বছর পর নিজেকে কোথায় দেখেন?|Where do you see yourself in five years?"];
 const CLASSES=[["৭ম–৮ম শ্রেণি","Class 7–8","বাংলা, ইংরেজি, গণিত, বিজ্ঞান, বাংলাদেশ ও বিশ্বপরিচয়, আইসিটি, ধর্ম"],["৯ম–১০ম শ্রেণি","Class 9–10","বাংলা, ইংরেজি, গণিত, আইসিটি, পদার্থ, রসায়ন, জীববিজ্ঞান, হিসাববিজ্ঞান, ভূগোল"],["একাদশ–দ্বাদশ","Class 11–12","বাংলা, ইংরেজি, আইসিটি, পদার্থ, রসায়ন, উচ্চতর গণিত, হিসাববিজ্ঞান, অর্থনীতি, পৌরনীতি"],["স্নাতক ১ম–৪র্থ বর্ষ","Honours Year 1–4","বিভাগ অনুযায়ী বিষয় পরে যুক্ত হবে"]];
@@ -274,7 +280,8 @@ function printPdf(title,qs){
  const p=document.getElementById("print");p.innerHTML="";el("h2","EDUcoach: "+title,"",null,p);
  qs.forEach(([q,o,a],n)=>el("p",(n+1)+". "+q+" — "+o[a],"",null,p));window.print();
 }
-function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);CATS.filter(c=>EXAM[c[0]]).forEach(c=>el("button","📄 "+catName(c),"",()=>go(modes,c,"pdf")))}
+function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);CATS.filter(c=>EXAM[c[0]]&&c[0]!=="jobs"&&c[0]!=="current").forEach(c=>el("button","📄 "+catName(c),"",()=>go(modes,c,"pdf")));
+ [["কারেন্ট অ্যাফেয়ার্স ডিসেম্বর ২০২৬",CURT],["জব সলিউশন ডিসেম্বর ২০২৬",JOBS]].forEach(([n,S])=>{const q=S.flatMap(t=>t[2]);el("h4","📁 "+n);q.length?el("button","📄 প্রশ্নপত্র ("+q.length+")","",()=>printPdf(n,q)):el("div","শিগগিরই যোগ হবে","card")});}
 function planner(){
  frame(T("স্টাডি প্ল্যানার","Study Planner"),planner);
  const i=el("input");i.placeholder=T("আজ কী পড়বেন?","What will you study?");
@@ -339,6 +346,7 @@ const CUR=[
 function current(){
  frame(T("কারেন্ট অ্যাফেয়ার্স","Current Affairs"),home);
  el("p",T("গল্প পড়ুন, তারপর প্রশ্নের উত্তর দেখুন (এই অংশ বাংলায়)।","Read the story, then see the answers (this section is in Bangla)."),"mute");
+ const cq=CURT[0][2];if(cq.length)el("button","📝 "+T("পরীক্ষা","Exam"),"primary",()=>go(tests,["current"],T("কারেন্ট অ্যাফেয়ার্স","Current Affairs"),cq));
  CUR.forEach((c,i)=>el("button","📖 "+P(c[0]),"",()=>go(curView,i)));
 }
 function curView(i){
