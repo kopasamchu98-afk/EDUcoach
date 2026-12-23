@@ -14,7 +14,7 @@ function open(n){const m=add(document.body,"div","","lnm");add(m,"button","← �
  add(m,"h4","সারসংক্ষেপ");add(m,"p",n.summary||n.text)}
 let timer;
 window.liveNews=async parent=>{clearInterval(timer);const box=add(parent,"div","","ln");const h=add(box,"div","","lnh");add(h,"i","● LIVE");add(h,"span","লাইভ নিউজ");const l=add(box,"div","","lnl");
- let items=[];try{items=(await (await fetch("news.json",{cache:"no-store"})).json()).slice(0,10)}catch(e){}
+ let items=[];try{items=(await (await fetch("https://raw.githubusercontent.com/kopasamchu98-afk/EDUcoach/main/news.json",{cache:"no-store"})).json()).slice(0,10)}catch(e){}
  items=items.filter(n=>Date.now()-Date.parse(n.date)<864e5);
  if(!items.length)return add(l,"p","গত ২৪ ঘণ্টার খবর এখনো আসেনি।");
  const rows=items.map(n=>{const r=add(l,"div","","lnr");if(n.image)add(r,"img").src=n.image;add(r,"span",n.title);r.onclick=()=>open(n);return r});
