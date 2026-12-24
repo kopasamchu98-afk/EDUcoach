@@ -219,11 +219,12 @@ function list(items){items.forEach(([label,f])=>el("button",label,"",f))}
 function category(c){
  const id=c[0],E=EXAM[id],R={calc,news,video,current};if(R[id])return R[id]();
  frame(catName(c),home);
+ if(PDF_CATS.includes(id))el("button","📄 "+T("পিডিএফ","PDF"),"",()=>go(pdfList));
  if(id==="primary")SYLP.forEach(x=>el("div",P(x),"card"));
  if(id==="academic")return CLASSES.forEach(([b,e,s])=>{const d=el("div","","card");el("b",T(b,e),"",null,d);el("p",s,"",null,d)});
  if(id==="govt")return OFFICES.forEach(o=>el("div","🏢 "+P(o),"card"));
  if(!E)return el("div",T("যাচাই করা বিগত প্রশ্ন যোগ হলে এখানে দেখা যাবে।","Verified past questions will appear here once added."),"card");
- list([["📖 "+T("প্রস্তুতি","Preparation"),()=>go(stages,c)],["📝 "+T("পরীক্ষা","Exam"),()=>go(modes,c,"exam")],["📄 "+T("পিডিএফ","PDF"),()=>go(modes,c,"pdf")]]);
+ list([["📖 "+T("প্রস্তুতি","Preparation"),()=>go(stages,c)],["📝 "+T("পরীক্ষা","Exam"),()=>go(modes,c,"exam")]]);
 }
 function stages(c){
  frame(catName(c)+" · "+T("প্রস্তুতি","Preparation"),home);
@@ -293,8 +294,7 @@ function printPdf(title,qs){
  const p=document.getElementById("print");p.innerHTML="";el("h2","EDUcoach: "+title,"",null,p);
  qs.forEach(([q,o,a],n)=>el("p",(n+1)+". "+q+" — "+o[a],"",null,p));window.print();
 }
-function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);CATS.filter(c=>EXAM[c[0]]&&c[0]!=="jobs"&&c[0]!=="current").forEach(c=>el("button","📄 "+catName(c),"",()=>go(modes,c,"pdf")));
- [["কারেন্ট অ্যাফেয়ার্স ডিসেম্বর ২০২৬",CURT],["জব সলিউশন ডিসেম্বর ২০২৬",JOBS]].forEach(([n,S])=>{const q=S.flatMap(t=>t[2]);el("h4","📁 "+T(n,S===CURT?"Current Affairs December 2026":"Job Solution December 2026"));q.length?el("button",T("📄 প্রশ্নপত্র (","📄 Question paper (")+q.length+")","",()=>printPdf(n,q)):el("div",T("শিগগিরই যোগ হবে","Coming soon"),"card")});}
+function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);el("button","📁 "+T("আন্তর্জাতিক ও বাংলাদেশ","International & Bangladesh"),"",()=>go(pdfList))}
 function planner(){
  frame(T("স্টাডি প্ল্যানার","Study Planner"),planner);
  const i=el("input");i.placeholder=T("আজ কী পড়বেন?","What will you study?");
@@ -498,5 +498,6 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 </script>
 <script src="const.js"></script>
 <script src="intl.js"></script>
+<script src="pdfs.js"></script>
 </body>
 </html>
