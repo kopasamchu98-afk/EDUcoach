@@ -236,18 +236,19 @@ function modes(c,kind){
  el("h4",T("সম্মিলিত","Combined"));
  el("button",T("সকল বিষয়","All subjects"),"primary",()=>act(kind,c,T("সম্মিলিত","Combined"),all));
  el("h4",T("টপিক ভিত্তিক","By topic"));
- EXAM[c[0]].t.forEach(t=>el("button",T(t[0],t[1])+" ("+t[2].length+")","",()=>act(kind,c,T(t[0],t[1]),t[2])));
+ EXAM[c[0]].t.forEach(t=>el("button",T(t[0],t[1])+" ("+t[2].length+")","",()=>t.parts?go(folders,c,kind,t):act(kind,c,T(t[0],t[1]),t[2])));
 }
 function act(kind,c,title,qs){kind==="exam"?go(tests,c,title,qs):kind==="pdf"?printPdf(title,qs):go(study,title,qs)}
 const KEY=["(ক) ","(খ) ","(গ) ","(ঘ) "];
 function mcq(q,n,pick,onPick,showBtn){
  const [text,o,a]=q,d=el("div","","card");el("b",(n+1)+". "+text,"",null,d);
+ if(q[3])el("div","("+q[3]+")","",null,d).style.cssText="text-align:right;font-size:12px;opacity:.7";
  const g=el("div","","opts",null,d);
  const bs=o.map((t,k)=>el("button",KEY[k]+t,pick===k?"sel":"",onPick?()=>onPick(k):null,g));
  const rep=function(){const u=me();ensure(u);if(!u.reports.includes(text)){u.reports.push(text);set("users",users);addNote(T("প্রশ্ন রিপোর্ট করা হয়েছে","A question was reported"))}this.textContent="✅ "+T("রিপোর্ট হয়েছে","Reported")};
  if(showBtn)el("button",T("উত্তর দেখুন","Show answer"),"",function(){
   bs[a].className="ok";if(pick!==undefined&&pick!==a)bs[pick].className="no";
-  el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);el("button","🚩 "+T("রিপোর্ট","Report"),"mini",rep,d);this.remove()},d);
+  el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);if(q[4])el("p",T("ব্যাখ্যা: ","Explanation: ")+q[4],"",null,d);el("button","🚩 "+T("রিপোর্ট","Report"),"mini",rep,d);this.remove()},d);
 }
 function study(title,qs){
  frame(title,qbank);
@@ -495,5 +496,6 @@ function delAcct(){
 me()?go(home):go(auth);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+<script src="const.js"></script>
 </body>
 </html>
