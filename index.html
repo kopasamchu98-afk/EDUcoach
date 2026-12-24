@@ -189,7 +189,7 @@ function frame(title,tab,welcome){
   el("button","🔔","",()=>go(notes),r);
   el("button",get("theme","light")==="dark"?"☀️":"🌙","",()=>{const t=get("theme","light")==="dark"?"light":"dark";set("theme",t);document.documentElement.dataset.theme=t;render()},r);
   el("button","🌐","",()=>{lang=T("en","bn");set("lang",lang);render()},r);
- }else{el("h3",title,"pt");if(tab!==searchPage){const b=el("button","🔍","",()=>go(searchPage));b.style.cssText="position:absolute;top:10px;right:10px;z-index:5";b.setAttribute("aria-label","Search")}}
+ }else{const row=el("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px";el("h3",title,"pt",null,row);if(tab!==searchPage){const b=el("button","🔍","",()=>go(searchPage),row);b.style.cssText="width:40px;height:40px;flex:0 0 40px;padding:0;margin:0;text-align:center;border-radius:50%";b.setAttribute("aria-label","Search")}}
  [["🏠","হোম|Home",home],["🗂️","প্রশ্ন ব্যাংক|Q Bank",qbank],["📊","পরিসংখ্যান|Stats",stats],["📄","পিডিএফ|PDF",pdfs],["🗓️","প্ল্যানার|Planner",planner],["🔍","সার্চ|Search",searchPage]].forEach(([i,t,f])=>{const b=el("button","",tab===f?"on":"",()=>go(f),nav);el("b",i,"",null,b);b.append(P(t))});
 }
 function searchPage(){

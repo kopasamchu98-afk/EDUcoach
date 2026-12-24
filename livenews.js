@@ -11,9 +11,12 @@ const css=document.createElement("style");css.textContent=`
 const add=(p,t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
 const URL_="https://raw.githubusercontent.com/kopasamchu98-afk/EDUcoach/main/news.json";
 window.getNews=async()=>{try{return await (await fetch(URL_+"?t="+Date.now(),{cache:"no-store"})).json().then(a=>a.filter(n=>(n.lang||"bn")===T("bn","en")))}catch(e){return []}};
-const modal=()=>{const m=add(document.body,"div","","lnm");add(m,"button",T("← ফিরুন","← Back")).onclick=()=>m.remove();return m};
+const open_=[];
+addEventListener("popstate",e=>{const m=open_.pop();if(m){m.remove();e.stopImmediatePropagation()}},true);
+const modal=()=>{const m=add(document.body,"div","","lnm");open_.push(m);history.pushState(null,"");return m};
 window.openNews=n=>{const m=modal();add(m,"h3",n.title);if(n.image)add(m,"img").src=n.image;
- const w=(n.summary||n.text||"").replace(/<[^>]*>/g," ").trim().split(/\s+/);add(m,"p",w.slice(0,50).join(" ")+(w.length>50?"…":""));
+ add(m,"p",(n.summary||(n.text||"").replace(/<[^>]*>/g," ").trim())||T("সারাংশ এখনো তৈরি হয়নি।","Summary not ready yet."));
+ if(n.summary)add(m,"small",T("AI সারাংশ, ভুল থাকতে পারে","AI summary, may contain mistakes"));
  const p=add(m,"p");p.style.textAlign="right";const a=add(p,"a",T("বিস্তারিত","Read more"));a.href=n.link;a.target="_blank"};
 const rows=(p,list)=>list.forEach(n=>{const r=add(p,"div","","lnr");if(n.image)add(r,"img").src=n.image;const t=add(r,"div",n.title);add(t,"small",new Date(n.date).toLocaleString(T("bn-BD","en-GB")));r.onclick=()=>openNews(n)});
 let t1,t2;
