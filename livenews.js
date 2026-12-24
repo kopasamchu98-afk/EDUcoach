@@ -14,16 +14,18 @@ window.getNews=async()=>{try{return await (await fetch(URL_+"?t="+Date.now(),{ca
 const open_=[];
 addEventListener("popstate",e=>{const m=open_.pop();if(m){m.remove();e.stopImmediatePropagation()}},true);
 const modal=()=>{const m=add(document.body,"div","","lnm");open_.push(m);history.pushState(null,"");return m};
-window.openNews=n=>{const m=modal();add(m,"h3",n.title);if(n.image)add(m,"img").src=n.image;
- add(m,"p",n.summary);
- const p=add(m,"p");p.style.textAlign="right";const a=add(p,"a",T("বিস্তারিত","Read more"));a.href=n.link;a.target="_blank"};
+let feed=[];
+window.openNews=n=>{const m=modal(),k=feed.findIndex(x=>x.link===n.link);
+ (k<0?[n]:[...feed.slice(k),...feed.slice(0,k)]).slice(0,30).forEach(n=>{const c=add(m,"div");c.style.cssText="padding-bottom:16px;margin-bottom:16px;border-bottom:2px solid #ddd";
+ add(c,"h3",n.title);if(n.image){const g=add(c,"img");g.loading="lazy";g.src=n.image}
+ add(c,"p",n.summary);const p=add(c,"p");p.style.textAlign="right";const a=add(p,"a",T("বিস্তারিত","Read more"));a.href=n.link;a.target="_blank"})};
 const rows=(p,list)=>list.forEach(n=>{const r=add(p,"div","","lnr");if(n.image)add(r,"img").src=n.image;const t=add(r,"div",n.title);add(t,"small",new Date(n.date).toLocaleString(T("bn-BD","en-GB")));r.onclick=()=>openNews(n)});
 let t1,t2;
 window.liveNews=parent=>{clearInterval(t1);clearInterval(t2);const box=add(parent,"div","","ln"),h=add(box,"div","","lnh"),left=add(h,"span",T("লাইভ নিউজ","Live News"));
  left.prepend(Object.assign(document.createElement("i"),{textContent:"🔴"}));
  let all=[];add(h,"button",T("সব","All")).onclick=()=>{const m=modal();add(m,"h3",T("সকল লাইভ নিউজ","All live news"));rows(m,all)};
  const l=add(box,"div","","lnl");let seen="";
- const load=async()=>{const got=await getNews();if(!box.isConnected)return;all=got;
+ const load=async()=>{const got=await getNews();if(!box.isConnected)return;all=got;feed=got;
   const top=all.filter(n=>Date.now()-Date.parse(n.date)<864e5).slice(0,10),key=top.map(n=>n.link).join();
   if(key===seen&&l.childElementCount)return;seen=key;l.textContent="";
   if(!top.length)return add(l,"p",T("গত ২৪ ঘণ্টার খবর এখনো আসেনি।","No news from the last 24 hours yet."));
