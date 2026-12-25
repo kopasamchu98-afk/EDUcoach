@@ -219,7 +219,7 @@ function list(items){items.forEach(([label,f])=>el("button",label,"",f))}
 function category(c){
  const id=c[0],E=EXAM[id],R={calc,news,video,current};if(R[id])return R[id]();
  frame(catName(c),home);
- if(PDF_CATS.includes(id))el("button","📄 "+T("পিডিএফ","PDF"),"",()=>go(pdfList));
+ if(PDF_CATS.includes(id))el("button","📄 "+T("পিডিএফ","PDF"),"",()=>go(pdfList,id));
  if(id==="primary")SYLP.forEach(x=>el("div",P(x),"card"));
  if(id==="academic")return CLASSES.forEach(([b,e,s])=>{const d=el("div","","card");el("b",T(b,e),"",null,d);el("p",s,"",null,d)});
  if(id==="govt")return OFFICES.forEach(o=>el("div","🏢 "+P(o),"card"));
@@ -288,13 +288,14 @@ function stats(){
 }
 function qbank(){
  frame(T("প্রশ্ন ব্যাংক","Question Bank"),qbank);
+ el("button","📄 "+T("মিডওয়াইফ নিয়োগ প্রশ্নব্যাংক (পিডিএফ)","Midwife question bank (PDF)"),"",()=>go(pdfList,"midwife"));
  CATS.filter(c=>EXAM[c[0]]).forEach(c=>{el("h4",catName(c));EXAM[c[0]].t.forEach(t=>el("button",T(t[0],t[1]),"",()=>go(study,T(t[0],t[1]),t[2])))});
 }
 function printPdf(title,qs){
  const p=document.getElementById("print");p.innerHTML="";el("h2","EDUcoach: "+title,"",null,p);
  qs.forEach(([q,o,a],n)=>el("p",(n+1)+". "+q+" — "+o[a],"",null,p));window.print();
 }
-function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);el("button","📁 "+T("আন্তর্জাতিক ও বাংলাদেশ","International & Bangladesh"),"",()=>go(pdfList))}
+function pdfs(){frame(T("পিডিএফ","PDF"),pdfs);el("button","📁 "+T("আন্তর্জাতিক ও বাংলাদেশ","International & Bangladesh"),"",()=>go(pdfList,"intl"));el("button","📁 "+T("নার্সিং ও মিডওয়াইফারি","Nursing & Midwifery"),"",()=>go(pdfList,"midwife"))}
 function planner(){
  frame(T("স্টাডি প্ল্যানার","Study Planner"),planner);
  const i=el("input");i.placeholder=T("আজ কী পড়বেন?","What will you study?");
@@ -499,5 +500,6 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 <script src="const.js"></script>
 <script src="intl.js"></script>
 <script src="pdfs.js"></script>
+<script src="midwife.js"></script>
 </body>
 </html>
