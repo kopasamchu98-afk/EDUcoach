@@ -8,7 +8,7 @@ function parseMid(txt){
  for(let line of txt.replace(/[\u200b\ufeff]/g,"").split(/\r?\n/)){
   line=line.trim();let m;if(!line)continue;
   if(line.includes("(তারিখ:")){e++;q=last=null;ex=false}
-  else if(m=line.match(/^([0-9০-৯]+)\.\s*(.*?)\s*\(([^()]*নিয়োগ[^()]*)\)\s*$/)){q={t:m[2],src:m[3],o:[],n:num(m[1])};last=null;ex=false}
+  else if(m=line.match(/^([0-9০-৯]+)\.\s*(.*?)\s*\(([^()]*২০[০-৯][০-৯][^()]*)\)\s*$/)){q={t:m[2],src:m[3],o:[],n:num(m[1])};last=null;ex=false}
   else if(q&&(m=line.match(/^([কখগঘ])\)\s*(.*)$/)))q.o["কখগঘ".indexOf(m[1])]=m[2];
   else if(q&&e>=0&&e<4&&line.startsWith("উত্তর:")){
    const v=line.slice(6).trim(),k=e+"-"+q.n;let a=/^[কখগঘ]\)/.test(v)?"কখগঘ".indexOf(v[0]):q.o.findIndex(o=>o&&o.includes(v));
