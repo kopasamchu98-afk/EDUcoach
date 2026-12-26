@@ -24,6 +24,7 @@ function parseMid(txt){
 function midRead(title,qs){
  frame(title,home);
  qs.forEach(([t,o,a,src,ex],i)=>{const d=el("div","","card");el("b",(i+1)+". "+t+(src?" ("+src+")":""),"",null,d);
+                                   o.forEach((x,j)=>el("div",KEY[j]+x,"",null,d));
   el("p",T("উত্তর: ","Answer: ")+KEY[a]+o[a],"ans",null,d);if(ex)el("p",T("ব্যাখ্যা: ","Explanation: ")+ex,"",null,d).style.whiteSpace="pre-line"});
 }
 {const oa=act;act=function(kind,c,title,qs){kind==="study"&&qs[0]&&qs.every(q=>q[5])?go(midRead,title,qs):oa(kind,c,title,qs)}}
