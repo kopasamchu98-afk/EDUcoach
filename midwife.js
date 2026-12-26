@@ -1,4 +1,4 @@
-// midwife.txt থেকে প্রশ্ন ও উত্তর পড়ে (ব্যাখ্যা বাদ)
+// midwife.txt থেকে প্রশ্ন, উত্তর ও ব্যাখ্যা পড়ে
 const MIDN=["স্বাস্থ্য ও পরিবার কল্যাণ মন্ত্রণালয়ের নার্সিং ও মিডওয়াইফারি অধিদপ্তরের মিডওয়াইফ নিয়োগ পরীক্ষা-২০২৪","বিপিএসসি'র অধীনে মিডওয়াইফ নিয়োগ ২০২১","মিডওয়াইফ নিয়োগ-২০১৭","বিপিএসসি'র অধীনে মিডওয়াইফ নিয়োগ ২০১৭"];
 // বইয়ের স্পষ্ট ভুল উত্তরের সংশোধন: "পরীক্ষা-প্রশ্ন":সঠিক অপশন (-1 = বাদ)
 const MIDFIX={"0-10":0,"1-34":1,"1-81":-1,"2-28":1,"2-41":1,"2-47":2,"2-90":2,"3-6":1,"3-81":3};
@@ -44,6 +44,5 @@ fetch("midwife.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(txt=>{
  const main=NURSE.find(t=>t[1]==="Nursing Professional");
  if(main){main.parts=main.parts||[];sets.forEach((qs,i)=>{const n="প্রফেশনাল "+"২৩৪৫"[i];let p=main.parts.find(p=>p[0]===n);
    if(!p){p=[n,[]];main.parts.push(p)}p[1]=p[1].concat(qs);main[2].push(...qs)})}
- const t=["মিডওয়াইফ নিয়োগ প্রশ্ন","Midwife Recruitment Questions",sets.flat()];t.parts=sets.map((s,i)=>[MIDN[i],s]);BCS.push(t);
  if(stack.length<=1)render();
 }).catch(()=>{});
